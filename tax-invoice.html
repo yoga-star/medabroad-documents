@@ -117,8 +117,13 @@
     <div id="pageWarn"></div>
 
     <div class="btns">
-      <button class="primary" id="btnPrint" type="button">Print / Save as PDF</button>
-      <button id="btnCommit" type="button">Record</button>
+      <button class="primary" id="btnEmail" type="button">PDF for email
+        <span style="display:block;font-weight:400;font-size:10.5px;opacity:.85">verified by MedAbroad</span></button>
+      <button class="primary" id="btnPrint" type="button" style="background:var(--ink);border-color:var(--ink)">Print &amp; sign
+        <span style="display:block;font-weight:400;font-size:10.5px;opacity:.85">seal + signature</span></button>
+    </div>
+    <div class="btns">
+      <button id="btnCommit" type="button" style="flex:1">Record</button>
     </div>
   </div>
 
@@ -252,6 +257,8 @@
   const or = (v, ph) => v ? MA.escapeHtml(v) : `«${ph}»`;
   const orD = (v, ph) => v ? MA.prettyDate(v) : `«${ph}»`;
   const money = n => '₹ ' + MA.inr(n);
+
+  let signMode = 'offline';          // 'offline' = print & sign · 'verified' = emailed PDF
 
   function render() {
     const d = read(), s = d.s;
@@ -426,15 +433,7 @@
           ${bank}
         </div>` : ''}
       </div>
-      <div class="sign avoid">
-        <div class="seal">Company seal</div>
-        <div class="who">
-          <span class="line"></span>
-          ${MA.cfg(C.signatory.name) ? '<b>' + MA.escapeHtml(MA.cfg(C.signatory.name)) + '</b><br>' : ''}
-          ${MA.escapeHtml(C.signatory.designation)}, ${MA.escapeHtml(E.tradeName)}<br>
-          Authorised Signatory
-        </div>
-      </div>
+      ${MA.signBlock(signMode, { ref: d.invNo, issuedOn: MA.prettyDate(d.invDate) })}
       <div class="pagefoot">
         <span>${MA.escapeHtml(E.tradeName)} · ${E.gstin}</span>
         <span>${or(d.invNo, 'Invoice no.')} · Prepared by ${or(d.issuedBy, 'staff name')}</span>
@@ -471,12 +470,26 @@
 
   MA.fitZoom($('#zoom'), $('#zoomv'));
 
-  $('#btnPrint').addEventListener('click', () => {
+  /* Chrome uses document.title as the suggested PDF filename, so name it
+     after the document rather than leaving "Tax Invoice cum Receipt". */
+  function printAs(mode) {
+    signMode = mode;
+    render();
     if (!MA.preflight(sheet, $('#banner'))) {
-      $('#banner').scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+      $('#banner').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      signMode = 'offline'; render(); return;
     }
+    const d = read();
+    const safe = s => String(s || '').replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '');
+    const was = document.title;
+    document.title = safe(d.invNo) + (d.s.name ? '-' + safe(d.s.name.split(' ')[0]) : '')
+                   + (mode === 'verified' ? '-verified' : '');
     window.print();
-  });
+    setTimeout(() => { document.title = was; signMode = 'offline'; render(); }, 500);
+  }
+
+  $('#btnEmail').addEventListener('click', () => printAs('verified'));
+  $('#btnPrint').addEventListener('click', () => printAs('offline'));
 
   $('#btnCommit').addEventListener('click', () => {
     const d = read();

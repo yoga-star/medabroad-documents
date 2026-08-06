@@ -407,6 +407,46 @@ window.MA = (function () {
     fit();
   }
 
+  /* The signature area, in one of two modes.
+
+       'offline'  — seal box and a ruled line for a wet signature and stamp.
+                    This is the one you print, sign and hand over.
+       'verified' — for a PDF that is emailed. No signature line, because
+                    nobody is going to sign it; instead an explicit statement
+                    that it was issued electronically, plus the reference and
+                    timestamp a recipient needs to verify it with you.
+
+     Deliberately NOT an image of a signature. A reproduced signature on an
+     emailed PDF is worse than none — it can be lifted and reused. */
+  function signBlock(mode, o) {
+    const name = cfg(C.signatory.name);
+    const who = `
+      <div class="who">
+        ${mode === 'verified' ? '' : '<span class="line"></span>'}
+        ${name ? '<b>' + escapeHtml(name) + '</b><br>' : ''}
+        ${escapeHtml(C.signatory.designation)}, ${escapeHtml(C.entity.tradeName)}<br>
+        ${o.footer || 'Authorised Signatory'}
+        ${mode === 'verified'
+          ? '<span class="estamp">Issued electronically — valid without a physical signature</span>'
+          : ''}
+      </div>`;
+
+    const left = mode === 'verified'
+      ? `<div class="vmark">
+           <div class="tick">✓</div>
+           <div class="body">
+             <b>Verified by ${escapeHtml(C.entity.tradeName)}</b>
+             Issued electronically on ${escapeHtml(o.issuedOn || '')}<br>
+             Reference <span class="ref">${escapeHtml(o.ref || '')}</span><br>
+             Confirm with ${escapeHtml(C.entity.email)} or ${escapeHtml(C.entity.phone)},
+             quoting that reference.
+           </div>
+         </div>`
+      : `<div class="seal">Company seal</div>`;
+
+    return `<div class="sign avoid">${left}${who}</div>`;
+  }
+
   function stateName(code) {
     const s = C.states.find(x => x[0] === String(code));
     return s ? s[1] : '';
@@ -516,7 +556,7 @@ window.MA = (function () {
     C, r2, inr, inr0, words, gst, fy, today, prettyDate,
     register, nextNumber, isIssued, commit, registerCsv, download,
     preflight, findPlaceholders, findBannedPhrases, escapeHtml,
-    autosave, stateName, fillStates, nextStudentId, cfg, fitZoom, fitToPage,
+    autosave, stateName, fillStates, nextStudentId, cfg, fitZoom, fitToPage, signBlock,
     currency, fmtForeign, toINR, isForeign,
     students, getStudent, saveStudent, deleteStudent,
     paidForStudent, docsForStudent, stagesPaidFor, backupAll, restoreAll

@@ -142,6 +142,30 @@ less.
 
 ---
 
+### Two ways to produce the PDF
+
+Each document has two buttons, because an emailed PDF and a printed one are not
+the same object:
+
+| Button | Signature area | Use it for |
+|---|---|---|
+| **PDF for email** | "Verified by MedAbroad" mark — issue date, reference, and how to confirm it | Sending to a student, parent or bank |
+| **Print & sign** | Seal box and a ruled line | Printing, signing by hand and stamping |
+
+The verified mark is deliberately **not** an image of a signature. A reproduced
+signature on an emailed PDF is worse than none — it can be lifted and reused on
+anything.
+
+Chrome takes its suggested PDF filename from the page title, so each mode names
+the file after the document: `MA-TI-26-27-0003-ANJALI-verified.pdf`.
+
+**One caveat on emailed tax invoices.** CGST Rule 46(q) wants a signature or a
+digital signature. The verified mark is neither — it is a statement of origin,
+which is common practice on Indian invoices but is not a DSC. If an auditor ever
+presses on it, the clean answers are to apply a real digital signature
+certificate to the PDF, or to send the signed-and-scanned version instead. The
+admission letter is a business letter and carries no such requirement.
+
 ### Foreign-currency university fees
 
 Russian and CIS universities quote tuition in their own currency. On the student's
