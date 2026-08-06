@@ -142,6 +142,33 @@ less.
 
 ---
 
+### Foreign-currency university fees
+
+Russian and CIS universities quote tuition in their own currency. On the student's
+**Fees** card, pick what the university quotes in (RUB, USD, KZT, GEL, AMD, KGS,
+UZS) and give the rate; the letter then prints **both** the university's own
+figure and the rupee equivalent, side by side, plus the rate and the date it was
+taken. A loan officer cannot verify a rupee figure that appears from nowhere.
+
+Our own service fee is never converted — it is quoted in rupees. **The tax
+invoice never converts either**: CGST Rule 46 requires the taxable value in INR,
+so a foreign currency there would break GST compliance.
+
+Nothing is fetched live. A document must state the rate it actually used, and
+must keep working offline, so staff type the rate for the day. Leaving the
+currency on INR behaves exactly as before.
+
+### Payment schedule on the receipt
+
+The receipt carries the same five-stage ladder as the published Services &
+Charges sheet, marked with where this student actually stands — stages already
+invoiced show as **Paid**, the stage being paid now as **This receipt**, the rest
+as **Pending**. It is read off the issue register, so it can never disagree with
+what was actually issued.
+
+Records created before this existed carry no stage information and simply show as
+pending rather than inventing a fact.
+
 ### Staying on one page
 
 An invoice charging all five stages runs about 45mm past A4, and a second page

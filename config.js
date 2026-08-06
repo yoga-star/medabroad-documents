@@ -154,6 +154,30 @@ window.MA_CONFIG = {
     { id: 'hostel_1',  label: 'Hostel & accommodation — Year 1 (remitted to {UNIV})' }
   ],
 
+  /* -- Currencies the university may quote in ------------------------------
+     Universities in Russia and the CIS quote tuition in their own currency,
+     so staff enter the university's figure as-is and give the rate. The
+     letter prints both the original amount and the rupee conversion, plus
+     the rate and the date it was taken — a loan officer cannot verify a
+     rupee figure that appears from nowhere.
+
+     The TAX INVOICE is always in rupees. CGST Rule 46 requires the taxable
+     value in INR, so no conversion happens there.
+
+     `perUnit` is only a starting hint for the form; staff type the real rate
+     for the day. Nothing is fetched live — a document must state the rate it
+     actually used, and must keep working offline. */
+  currencies: [
+    { code: 'INR', symbol: '₹',    name: 'Indian Rupee',        perUnit: 1 },
+    { code: 'RUB', symbol: '₽',    name: 'Russian Rouble',      perUnit: 1.10 },
+    { code: 'USD', symbol: '$',    name: 'US Dollar',           perUnit: 88 },
+    { code: 'KGS', symbol: 'с',    name: 'Kyrgyzstani Som',     perUnit: 1.00 },
+    { code: 'KZT', symbol: '₸',    name: 'Kazakhstani Tenge',   perUnit: 0.17 },
+    { code: 'GEL', symbol: '₾',    name: 'Georgian Lari',       perUnit: 32 },
+    { code: 'AMD', symbol: '֏',    name: 'Armenian Dram',       perUnit: 0.22 },
+    { code: 'UZS', symbol: 'soʻm', name: 'Uzbekistani Som',     perUnit: 0.007 }
+  ],
+
   /* -- Countries served (university is free text — type anything) --------- */
   countries: ['Russia', 'Kyrgyzstan', 'Georgia', 'Armenia', 'Kazakhstan', 'Uzbekistan', 'Philippines', 'Bangladesh', 'Nepal'],
 

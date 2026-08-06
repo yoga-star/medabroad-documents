@@ -92,11 +92,19 @@
       <p class="note">University figures go on the admission letter — this is what a
          loan officer reads. Our own fee is pre-filled at the published rate.</p>
       <div class="g">
-        <label><span>Tuition per year (₹)</span><input type="number" name="feeTuition" min="0"></label>
-        <label><span>Hostel per year (₹)</span><input type="number" name="feeHostel" min="0"></label>
+        <label style="flex:0 0 190px"><span>University quotes fees in</span>
+          <select name="feeCurrency" id="feeCurrency"></select></label>
+        <label id="rateWrap" hidden><span id="rateLabel">Rate</span>
+          <input type="number" name="feeRate" step="0.0001" min="0"></label>
+        <label id="rateDateWrap" hidden><span>Rate as on</span>
+          <input type="date" name="feeRateDate"></label>
       </div>
       <div class="g">
-        <label><span>One-time university charges (₹)</span><input type="number" name="feeOneTime" min="0"></label>
+        <label><span id="lblTuition">Tuition per year</span><input type="number" name="feeTuition" min="0"></label>
+        <label><span id="lblHostel">Hostel per year</span><input type="number" name="feeHostel" min="0"></label>
+      </div>
+      <div class="g">
+        <label><span id="lblOneTime">One-time university charges</span><input type="number" name="feeOneTime" min="0"></label>
         <label><span>MedAbroad fee (₹)</span><input type="number" name="feeService" min="0"></label>
       </div>
       <p class="hint" id="feeHint"></p>
@@ -213,6 +221,9 @@
 
   const OUR_FEE = C.feeHeads.reduce((s, h) => s + h.amount, 0);
 
+  $('#feeCurrency').innerHTML = C.currencies
+    .map(c => `<option value="${c.code}">${c.code} — ${c.name}</option>`).join('');
+
   $('#paLines').innerHTML = C.pureAgentHeads.map(h => `
     <label><span>${h.label.replace('{UNIV}', 'the university')} (₹)</span>
       <input type="number" name="pa_${h.id}" min="0" placeholder="0"></label>`).join('');
@@ -245,10 +256,35 @@
     $('#posHint').innerHTML = f.state.value === C.entity.stateCode
       ? `Same state as the Thane office — the invoice will charge <strong>CGST + SGST</strong>.`
       : `Outside Maharashtra — the invoice will charge <strong>IGST</strong>.`;
-    const y1 = (+f.feeTuition.value || 0) + (+f.feeHostel.value || 0) +
-               (+f.feeOneTime.value || 0) + (+f.feeService.value || 0);
+
+    /* university fees may be quoted in the university's own currency */
+    const code = f.feeCurrency.value || 'INR';
+    const cur = MA.currency(code);
+    const foreign = MA.isForeign(code);
+
+    $('#rateWrap').hidden = !foreign;
+    $('#rateDateWrap').hidden = !foreign;
+    $('#rateLabel').textContent = `₹ per 1 ${code}`;
+    if (foreign && !f.feeRate.value) f.feeRate.value = cur.perUnit;
+    if (foreign && !f.feeRateDate.value) f.feeRateDate.value = MA.today();
+
+    const unit = foreign ? ` (${cur.symbol} ${code})` : ' (₹)';
+    $('#lblTuition').textContent = 'Tuition per year' + unit;
+    $('#lblHostel').textContent  = 'Hostel per year' + unit;
+    $('#lblOneTime').textContent = 'One-time university charges' + unit;
+
+    const rate = f.feeRate.value;
+    const uni = MA.toINR((+f.feeTuition.value || 0) + (+f.feeHostel.value || 0) +
+                         (+f.feeOneTime.value || 0), code, rate);
+    const y1 = MA.r2(uni + (+f.feeService.value || 0));
+
     $('#feeHint').innerHTML = y1
-      ? `Indicative first-year outlay <strong>₹${MA.inr(y1)}</strong> — this is the number a loan officer reads.`
+      ? (foreign
+          ? `University fees ${MA.fmtForeign((+f.feeTuition.value||0)+(+f.feeHostel.value||0)+(+f.feeOneTime.value||0), code)}
+             = <strong>₹${MA.inr(uni)}</strong> at ₹${rate || cur.perUnit} per ${code}.
+             With our fee, indicative first-year outlay <strong>₹${MA.inr(y1)}</strong> —
+             the letter prints both figures and the rate.`
+          : `Indicative first-year outlay <strong>₹${MA.inr(y1)}</strong> — this is the number a loan officer reads.`)
       : `Leave a fee blank and its row is left off the letter.`;
   }
   f.addEventListener('input', hints);

@@ -256,6 +256,15 @@
   function render() {
     const d = read(), s = d.s;
     const posName = MA.stateName(s.state);
+
+    /* the five-stage ladder from the published charges sheet, with this
+       student's actual position on it */
+    const onNow = new Set(C.feeHeads.filter(h => f.elements['on_' + h.id].checked).map(h => h.stage));
+    const paidBefore = MA.stagesPaidFor(s.id, d.invNo);
+    const sched = C.feeHeads.map(h => ({
+      stage: h.stage, amount: h.amount, trigger: h.trigger,
+      state: onNow.has(h.stage) ? 'now' : (paidBefore.has(h.stage) ? 'done' : '')
+    }));
     const B = C.bank, bk = MA.cfg;
     const bankBits = [
       [bk(B.accountName), bk(B.accountNumber) && 'A/c ' + bk(B.accountNumber)].filter(Boolean).join(' · '),
@@ -393,6 +402,18 @@
       </div>
     </div>
 
+    <div class="sec-h avoid" style="margin-top:3mm">Payment schedule
+      <span class="note">— five stages · pay as each stage completes</span></div>
+    <div class="sched avoid">
+      ${sched.map(x => `
+        <div class="st ${x.state}">
+          <span class="dot"></span>
+          <div class="amt">₹${MA.inr0(x.amount)}</div>
+          <div class="when">Stage ${String(x.stage).padStart(2, '0')}<br>${MA.escapeHtml(x.trigger)}</div>
+          <div class="state">${x.state === 'now' ? 'This receipt' : x.state === 'done' ? 'Paid' : 'Pending'}</div>
+        </div>`).join('')}
+    </div>
+
     <div class="foot">
       <div class="fine avoid" style="display:flex;gap:5mm">
         <div style="flex:1.85">
@@ -465,7 +486,8 @@
       no: d.invNo, type: 'invoice', fy: MA.fy(d.invDate), date: d.invDate,
       studentId: d.s.id, studentName: d.s.name,
       university: d.s.univ, country: d.s.country,
-      amount: d.grand, svcAmount: d.t.payable, issuedBy: d.issuedBy
+      amount: d.grand, svcAmount: d.t.payable, issuedBy: d.issuedBy,
+      stages: C.feeHeads.filter(h => f.elements['on_' + h.id].checked).map(h => h.stage)
     });
     draft.clear();
     alert(d.invNo + ' recorded.\n\nThe balance on this student’s next invoice updates automatically.');

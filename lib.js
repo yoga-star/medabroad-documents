@@ -307,6 +307,37 @@ window.MA = (function () {
     return (typeof v === 'string' && v && !/«[^»]*»/.test(v)) ? v : '';
   }
 
+  /* ---- foreign currency --------------------------------------------------
+     Universities quote in roubles, dollars, tenge and so on. Staff enter the
+     university's own figure and the rate; everything printed in rupees is
+     derived from those two, and the letter states both so the arithmetic can
+     be checked. The tax invoice never converts — GST is an INR document.   */
+
+  function currency(code) {
+    return C.currencies.find(c => c.code === (code || 'INR')) || C.currencies[0];
+  }
+
+  /* Format an amount in its own currency, e.g. "₽ 3,50,000" -> no: foreign
+     amounts use plain grouping, only rupees use the Indian lakh/crore style. */
+  function fmtForeign(amount, code) {
+    const c = currency(code);
+    const n = Number(amount) || 0;
+    const grouped = c.code === 'INR'
+      ? n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return c.symbol + ' ' + grouped;
+  }
+
+  /* Convert into rupees. A blank or 1 rate on INR is a no-op. */
+  function toINR(amount, code, rate) {
+    const n = Number(amount) || 0;
+    if (!code || code === 'INR') return r2(n);
+    const rt = Number(rate) || currency(code).perUnit || 0;
+    return r2(n * rt);
+  }
+
+  const isForeign = code => !!code && code !== 'INR';
+
   /* Keeps a sheet on one page. Wraps the sheet's content in a .fit box, then
      scales that box down just enough to sit inside the printable height. An
      invoice charging all five stages needs about 86%; anything already short
@@ -429,6 +460,18 @@ window.MA = (function () {
     return register().filter(r => r.studentId === id);
   }
 
+  /* Which payment stages this student has already been invoiced for. Read off
+     the register so the schedule strip can never disagree with what was
+     actually issued. Older entries have no `stages` recorded and simply do not
+     contribute — the strip shows them as pending rather than inventing a fact. */
+  function stagesPaidFor(id, excludeDocNo) {
+    const out = new Set();
+    register()
+      .filter(r => r.type === 'invoice' && r.studentId === id && r.no !== excludeDocNo)
+      .forEach(r => (r.stages || []).forEach(n => out.add(Number(n))));
+    return out;
+  }
+
   function nextStudentId() {
     const year = new Date().getFullYear();
     const pre = `${C.numbering.studentPrefix}-${year}-`;
@@ -474,7 +517,8 @@ window.MA = (function () {
     register, nextNumber, isIssued, commit, registerCsv, download,
     preflight, findPlaceholders, findBannedPhrases, escapeHtml,
     autosave, stateName, fillStates, nextStudentId, cfg, fitZoom, fitToPage,
+    currency, fmtForeign, toINR, isForeign,
     students, getStudent, saveStudent, deleteStudent,
-    paidForStudent, docsForStudent, backupAll, restoreAll
+    paidForStudent, docsForStudent, stagesPaidFor, backupAll, restoreAll
   };
 })();

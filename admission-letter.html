@@ -170,15 +170,26 @@
   function render() {
     const s = student();
     const twimc = g('variant') === 'twimc';
-    const y1 = MA.r2((+s.feeTuition || 0) + (+s.feeHostel || 0) + (+s.feeOneTime || 0) + (+s.feeService || 0));
+    /* University fees may be quoted in the university's own currency. Each row
+       carries its own amount plus the rupee equivalent; our own fee is already
+       in rupees and is never converted. */
+    const code = s.feeCurrency || 'INR';
+    const foreign = MA.isForeign(code);
+    const rate = s.feeRate || MA.currency(code).perUnit;
 
-    /* only the fee lines that were actually filled in */
     const feeRows = [
-      ['Tuition fee — per academic year', +s.feeTuition || 0],
-      ['Hostel &amp; accommodation — per academic year', +s.feeHostel || 0],
-      ['One-time university charges — admission, registration and insurance', +s.feeOneTime || 0],
-      [MA.escapeHtml(E.tradeName) + ' service fee', +s.feeService || 0]
-    ].filter(r => r[1] > 0);
+      ['Tuition fee — per academic year', +s.feeTuition || 0, true],
+      ['Hostel &amp; accommodation — per academic year', +s.feeHostel || 0, true],
+      ['One-time university charges — admission, registration and insurance', +s.feeOneTime || 0, true],
+      [MA.escapeHtml(E.tradeName) + ' service fee', +s.feeService || 0, false]
+    ].filter(r => r[1] > 0)
+     .map(([label, amt, isUni]) => ({
+       label,
+       own:  isUni && foreign ? MA.fmtForeign(amt, code) : '',
+       inr:  isUni ? MA.toINR(amt, code, rate) : MA.r2(amt)
+     }));
+
+    const y1 = MA.r2(feeRows.reduce((t, r) => t + r.inr, 0));
 
     $('#who').innerHTML = s.id ? `
       <b>${MA.escapeHtml(s.name || '—')}</b> · ${MA.escapeHtml(s.id)}<br>
@@ -309,17 +320,26 @@
     ${feeRows.length ? `
     <div class="grp">Fee summary — as advised by the university</div>
     <table class="t">
-      <thead><tr><th>Particulars</th><th class="amt num">Amount (₹)</th></tr></thead>
+      <thead><tr><th>Particulars</th>
+        ${foreign ? `<th class="amt num">Amount (${code})</th>` : ''}
+        <th class="amt num">Amount (₹)</th></tr></thead>
       <tbody>${feeRows.map(r =>
-        `<tr><td>${r[0]}</td><td class="amt num">${MA.inr(r[1])}</td></tr>`).join('')}</tbody>
+        `<tr><td>${r.label}</td>
+          ${foreign ? `<td class="amt num">${r.own || '—'}</td>` : ''}
+          <td class="amt num">${MA.inr(r.inr)}</td></tr>`).join('')}</tbody>
     </table>
     <div class="totals"><div class="r sep"><span>Indicative first-year outlay</span><span>${money(y1)}</span></div></div>
     <p class="fine" style="margin-top:2mm">${
       has(s.feeExcl) ? '<b>Not included:</b> ' + MA.escapeHtml(s.feeExcl) + ' ' : ''}
       <b>University fees are payable by the student directly to the university;
       ${MA.escapeHtml(E.tradeName)} does not collect them.</b>
-      They are set by the university and are subject to revision by it. Rupee figures
-      are indicative and will vary with the exchange rate on the date of remittance.</p>` : ''}
+      They are set by the university and are subject to revision by it.${foreign ? `
+      University fees are quoted by the university in ${MA.escapeHtml(MA.currency(code).name)} (${code}).
+      Rupee figures are converted at <b>₹${MA.escapeHtml(String(rate))} per 1 ${code}</b>${
+        has(s.feeRateDate) ? ', the rate as on <b>' + MA.prettyDate(s.feeRateDate) + '</b>' : ''}
+      and are indicative only — the amount actually payable depends on the exchange
+      rate on the date of remittance.` : `
+      Rupee figures are indicative and will vary with the exchange rate on the date of remittance.`}</p>` : ''}
 
     ${section('Next steps', dtGrid([
       ['Invitation letter', MA.escapeHtml(s.invStatus || '')],
