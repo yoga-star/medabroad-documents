@@ -287,20 +287,23 @@ button.primary:hover { background: #d93a3a; border-color: #d93a3a; }
 }
 .lh-legal b { color: var(--ink-2); font-weight: 600; }
 
+/* Two real columns, so the labels form one clean edge and the values another.
+   Right-aligning each line as a whole left the labels ragged, because the
+   values are all different lengths. */
 .lh-right {
-  text-align: right;
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 2.6mm;
+  justify-content: end;
+  align-content: start;
   font-size: 7.1pt;
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--ink-3);
   white-space: nowrap;
 }
-.lh-right .k {
-  display: inline-block;
-  min-width: 12mm;
-  text-align: left;
-  color: #a3adb8;
-}
-.lh-right b { color: var(--ink); font-weight: 600; letter-spacing: .01em; }
+.lh-right .k { text-align: right; color: #a3adb8; }
+.lh-right .v { text-align: left; color: var(--ink-2); }
+.lh-right .v b { color: var(--ink); font-weight: 600; letter-spacing: .01em; }
 
 .lh-rule { height: 2px; background: var(--red); margin: 2.4mm 0 0; }
 
@@ -2141,11 +2144,11 @@ window.VIEWS['invoice'] = function () {
         </div>
       </div>
       <div class="lh-right">
-        <span class="k">GSTIN</span> <b>${E.gstin}</b><br>
-        <span class="k">PAN</span> <b>${E.pan}</b><br>
-        <span class="k">Phone</span> ${E.phone}<br>
-        <span class="k">Email</span> ${E.email}<br>
-        <span class="k">Web</span> ${E.web}
+        <span class="k">GSTIN</span><span class="v"><b>${E.gstin}</b></span>
+        <span class="k">PAN</span><span class="v"><b>${E.pan}</b></span>
+        <span class="k">Phone</span><span class="v">${E.phone}</span>
+        <span class="k">Email</span><span class="v">${E.email}</span>
+        <span class="k">Web</span><span class="v">${E.web}</span>
       </div>
     </div>
     <div class="lh-rule"></div>
@@ -2463,11 +2466,11 @@ window.VIEWS['letter'] = function () {
         </div>
       </div>
       <div class="lh-right">
-        <span class="k">GSTIN</span> <b>${E.gstin}</b><br>
-        <span class="k">PAN</span> <b>${E.pan}</b><br>
-        <span class="k">Phone</span> ${E.phone}<br>
-        <span class="k">Email</span> ${E.email}<br>
-        <span class="k">Web</span> ${E.web}
+        <span class="k">GSTIN</span><span class="v"><b>${E.gstin}</b></span>
+        <span class="k">PAN</span><span class="v"><b>${E.pan}</b></span>
+        <span class="k">Phone</span><span class="v">${E.phone}</span>
+        <span class="k">Email</span><span class="v">${E.email}</span>
+        <span class="k">Web</span><span class="v">${E.web}</span>
       </div>
     </div>
     <div class="lh-rule"></div>
