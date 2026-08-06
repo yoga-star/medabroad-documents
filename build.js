@@ -247,17 +247,6 @@ const artifactOut =
 
 fs.writeFileSync(path.join(dir, 'medabroad-artifact.html'), artifactOut);
 
-/* ---- output 3: docs/ — what GitHub Pages serves -------------------------
-   Pages needs the entry point to be called index.html, and this folder's
-   index.html is already the source hub page. So the built copy goes in its own
-   docs/ folder, which is what Pages is pointed at. CNAME binds the custom
-   domain; without that file Pages reverts to *.github.io on every deploy.   */
-const docsDir = path.join(dir, 'docs');
-fs.mkdirSync(docsDir, { recursive: true });
-fs.writeFileSync(path.join(docsDir, 'index.html'), out);
-fs.writeFileSync(path.join(docsDir, 'CNAME'), 'docs.medabroad.in\n');
-fs.writeFileSync(path.join(docsDir, '.nojekyll'), '');
-console.log('built docs/index.html            (GitHub Pages -> docs.medabroad.in)');
 console.log(`built medabroad-artifact.html   (${(Buffer.byteLength(artifactOut)/1024).toFixed(0)} KB, no external requests)`);
 
 const problems = [];
