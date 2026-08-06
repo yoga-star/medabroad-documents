@@ -631,10 +631,16 @@ ol.steps li { margin-bottom: 1.6mm; line-height: 1.55; }
   /* No fixed height and no overflow:hidden — an invoice that grows must spill
      onto a second page where someone can see it, never get silently cropped.
      The form panel warns when that happens. */
+  /* Width follows the page box rather than being pinned to 210mm. If someone
+     prints with "Headers and footers" ticked, Chrome imposes its own margins,
+     the page box shrinks, and a hard 210mm sheet gets its right-hand column
+     — every amount on the invoice — silently clipped off the paper.
+     With width:100% the content reflows narrower instead of being cut. */
   .sheet {
     box-shadow: none;
     margin: 0;
-    width: 210mm;
+    width: 100%;
+    max-width: 210mm;
     min-height: 292mm;
     break-after: page;
     page-break-after: always;
