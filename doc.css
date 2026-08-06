@@ -1,0 +1,612 @@
+/* ============================================================================
+   MedAbroad — Student Document System
+   doc.css  ·  shared chrome + A4 sheet
+   Brand is applied sparingly on purpose: these are legal and financial
+   documents, so they must read as official first and branded second.
+   ========================================================================== */
+
+:root {
+  /* Committed to a single light world on purpose: the subject of this page is
+     a sheet of A4 paper, and paper is white. Declaring color-scheme stops a
+     phone in dark mode from auto-darkening the form controls, which would
+     leave dark inputs sitting in a white panel. */
+  color-scheme: light;
+
+  --ink:      #101822;   /* near-black, from the poster system            */
+  --ink-2:    #46505c;   /* body gray                                     */
+  --ink-3:    #7b8794;   /* labels, footnotes                             */
+  --red:      #EF4444;   /* MedAbroad red                                 */
+  --red-soft: #fdf0ef;
+  --rule:     #e3e6ea;
+  --rule-2:   #f0f2f4;
+  --tint:     #f7f8f9;
+  --zoom:     1;
+  --sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: #eceef1;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   Screen layout: form on the left, live A4 on the right
+   ========================================================================== */
+
+.app { display: flex; align-items: flex-start; min-height: 100vh; }
+
+.panel {
+  width: 400px;
+  flex: 0 0 400px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  background: #fff;
+  border-right: 1px solid var(--rule);
+  padding: 20px 22px 60px;
+}
+
+.panel h1 {
+  font-size: 15px;
+  letter-spacing: -.01em;
+  margin: 0 0 2px;
+}
+
+.panel h1 .dot { color: var(--red); }
+
+.panel .sub {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  margin: 0 0 18px;
+  line-height: 1.5;
+}
+
+.panel .back {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--ink-3);
+  text-decoration: none;
+  margin-bottom: 14px;
+}
+.panel .back:hover { color: var(--red); }
+
+fieldset {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 0 0 4px;
+  padding: 14px 0 6px;
+}
+
+legend {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--red);
+  font-weight: 700;
+  padding: 0 6px 0 0;
+}
+
+label { display: block; margin-bottom: 9px; }
+
+label > span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--ink-3);
+  margin-bottom: 3px;
+  font-weight: 500;
+}
+
+input, select, textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 12.5px;
+  padding: 6px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ink);
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px var(--red-soft);
+}
+textarea { resize: vertical; min-height: 54px; line-height: 1.5; }
+
+.row { display: flex; gap: 8px; }
+.row > label { flex: 1; }
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 9px;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+.check input { width: auto; margin-top: 2px; flex: 0 0 auto; }
+
+.hint {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  line-height: 1.5;
+  margin: -4px 0 10px;
+}
+.hint strong { color: var(--ink-2); }
+
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+button {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--rule);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+button:hover { border-color: var(--ink-3); }
+
+button.primary {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+  flex: 1;
+}
+button.primary:hover { background: #d93a3a; border-color: #d93a3a; }
+
+.banner {
+  font-size: 11.5px;
+  line-height: 1.55;
+  padding: 10px 12px;
+  border-radius: 6px;
+  margin: 14px 0 0;
+}
+.banner ul { margin: 6px 0 0; padding-left: 18px; }
+.banner li { margin-bottom: 3px; }
+.banner code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  background: rgba(0, 0, 0, .06);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.banner.ok  { background: #edf7ee; color: #1f6f31; }
+.banner.bad { background: var(--red-soft); color: #a12020; }
+.banner.info{ background: #eef4fb; color: #1d4e89; }
+
+.zoombar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-bottom: 12px;
+}
+.zoombar input { width: 100px; padding: 0; border: 0; }
+
+/* ==========================================================================
+   The A4 sheet
+   ========================================================================== */
+
+.stage {
+  flex: 1;
+  padding: 28px 28px 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.sheetwrap {
+  transform: scale(var(--zoom));
+  transform-origin: top center;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sheet {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 11mm 13mm 10mm;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(16, 24, 34, .06), 0 12px 32px rgba(16, 24, 34, .10);
+  position: relative;
+  display: block;
+  font-size: 8.6pt;
+  line-height: 1.42;
+  color: var(--ink-2);
+}
+
+/* Shrink-to-fit. An invoice charging all five stages runs ~45mm past A4, and a
+   second page holding nothing but a signature looks like a mistake. So the
+   content is laid out wider than the sheet and scaled back down — a true
+   proportional shrink, the same trick a print dialog's "fit to page" uses.
+   MA.fitToPage() sets --fit; at 1 this is a plain flex column and costs
+   nothing. Floored at 72% so it can never shrink into illegibility. */
+.sheet > .fit {
+  display: flex;
+  flex-direction: column;
+  /* `zoom`, not `transform: scale()`. A transform is painted only — the parent
+     still reserves the unscaled height, so the page break lands in the same
+     place and the shrink achieves nothing. `zoom` shrinks the layout box too,
+     which is what actually keeps it on one page. */
+  zoom: var(--fit, 1);
+  /* No width compensation. Under `zoom`, percentage widths already resolve
+     against the parent in the zoomed coordinate space, so dividing again makes
+     the box 1/zoom too wide and the right-hand column falls off the page.
+     Absolute lengths DO need it, hence the min-height below. */
+  min-height: calc(272mm / var(--fit, 1));
+}
+
+/* ---- letterhead --------------------------------------------------------- */
+
+.lh { display: flex; justify-content: space-between; align-items: flex-start; gap: 14mm; }
+
+.lh-logo { height: 9.4mm; width: auto; display: block; }
+
+.lh-legal {
+  margin-top: 2.3mm;
+  font-size: 7.1pt;
+  line-height: 1.42;
+  color: var(--ink-3);
+}
+.lh-legal b { color: var(--ink-2); font-weight: 600; }
+
+.lh-right {
+  text-align: right;
+  font-size: 7.1pt;
+  line-height: 1.45;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.lh-right .k {
+  display: inline-block;
+  min-width: 12mm;
+  text-align: left;
+  color: #a3adb8;
+}
+.lh-right b { color: var(--ink); font-weight: 600; letter-spacing: .01em; }
+
+.lh-rule { height: 2px; background: var(--red); margin: 2.4mm 0 0; }
+
+/* ---- document title bar ------------------------------------------------- */
+
+.title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 2.2mm 0 1.8mm;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 2.6mm;
+}
+.title h2 {
+  margin: 0;
+  font-size: 12.4pt;
+  font-weight: 800;
+  letter-spacing: -.015em;
+  color: var(--ink);
+}
+.title .copy {
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+/* ---- generic label/value grid ------------------------------------------- */
+
+.lbl {
+  font-size: 6.6pt;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--ink-3);
+  font-weight: 700;
+  display: block;
+  margin-bottom: .5mm;
+}
+
+.val { color: var(--ink); font-weight: 500; }
+.val.strong { font-weight: 700; }
+
+.cols { display: flex; gap: 8mm; }
+.cols > * { flex: 1; min-width: 0; }
+
+.box {
+  border: 1px solid var(--rule);
+  border-radius: 1.4mm;
+  padding: 2mm 2.4mm;
+}
+.box.tint { background: var(--tint); }
+
+/* one-line context strip: university - country - course - session */
+.ctx { font-size: 7.9pt; color: var(--ink); }
+.ctx .lbl { display: inline; margin: 0 1.4mm 0 0; }
+.ctx .lbl:not(:first-child) { margin-left: 4mm; }
+.ctx b { font-weight: 700; }
+
+.kv { display: flex; gap: 1.6mm; margin-bottom: .5mm; }
+.kv .k { color: var(--ink-3); flex: 0 0 26mm; font-size: 7.6pt; }
+.kv .v { color: var(--ink); font-weight: 500; flex: 1; font-size: 7.6pt; }
+.kv:last-child { margin-bottom: 0; }
+
+/* ---- tables ------------------------------------------------------------- */
+
+table.t { width: 100%; border-collapse: collapse; }
+
+table.t th {
+  font-size: 6.4pt;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: #fff;
+  background: var(--ink);
+  font-weight: 700;
+  text-align: left;
+  padding: 1.6mm 2.2mm;
+}
+table.t td {
+  padding: 1.7mm 2.2mm;
+  border-bottom: 1px solid var(--rule-2);
+  vertical-align: top;
+  color: var(--ink);
+}
+table.t tbody tr:last-child td { border-bottom: 1px solid var(--rule); }
+table.t .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.t .idx { color: var(--ink-3); width: 7mm; }
+table.t .sac { color: var(--ink-3); width: 16mm; font-variant-numeric: tabular-nums; }
+table.t .amt { width: 26mm; }
+
+table.t td .sub {
+  display: block;
+  color: var(--ink-3);
+  font-size: 7.1pt;
+  line-height: 1.42;
+  margin-top: .5mm;
+}
+
+.sec-h {
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 2mm 0 1.1mm;
+  padding-bottom: .8mm;
+  border-bottom: 1px solid var(--rule);
+}
+.sec-h .note {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--ink-3);
+  font-size: 7.2pt;
+}
+
+/* ---- totals ------------------------------------------------------------- */
+
+.totals { margin-left: auto; width: 78mm; }
+.totals .r {
+  display: flex;
+  justify-content: space-between;
+  padding: .7mm 2.2mm;
+  font-size: 7.9pt;
+  font-variant-numeric: tabular-nums;
+}
+.totals .r span:first-child { color: var(--ink-2); }
+.totals .r span:last-child { color: var(--ink); font-weight: 500; }
+.totals .r.sep { border-top: 1px solid var(--rule); }
+.totals .r.grand {
+  background: var(--ink);
+  border-radius: 1.4mm;
+  margin-top: 1mm;
+  padding: 1.9mm 2.2mm;
+}
+.totals .r.grand span { color: #fff !important; font-weight: 800; font-size: 9.6pt; }
+
+.words {
+  margin-top: 1.2mm;
+  padding: 1.2mm 2.2mm;
+  background: var(--tint);
+  border-left: 2px solid var(--red);
+  border-radius: 0 1.4mm 1.4mm 0;
+  font-size: 8.4pt;
+}
+.words .lbl { margin-bottom: .6mm; }
+.words .v { color: var(--ink); font-weight: 600; font-size: 8.2pt; }
+
+/* ---- footer ------------------------------------------------------------- */
+
+.foot { margin-top: auto; padding-top: 2mm; }
+
+.sign {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10mm;
+  margin-top: 2mm;
+}
+.sign .seal {
+  flex: 0 0 38mm;
+  height: 12mm;
+  border: 1px dashed var(--rule);
+  border-radius: 1.4mm;
+  color: #b6bec7;
+  font-size: 6.6pt;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.sign .who { text-align: right; font-size: 7.4pt; line-height: 1.45; }
+.sign .who .line {
+  border-top: 1px solid var(--ink);
+  padding-top: 1.4mm;
+  margin-top: 5mm;
+  min-width: 52mm;
+  display: block;
+}
+.sign .who b { color: var(--ink); font-weight: 700; font-size: 8.4pt; }
+
+.fine {
+  font-size: 6.5pt;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+.fine b { color: var(--ink-2); font-weight: 600; }
+
+.pagefoot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2.6mm;
+  padding-top: 1.6mm;
+  border-top: 1px solid var(--rule);
+  font-size: 6.4pt;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: #a3adb8;
+}
+
+/* ---- letter body -------------------------------------------------------- */
+
+.letter { font-size: 9.1pt; line-height: 1.5; color: var(--ink-2); }
+.letter p { margin: 0 0 2.4mm; }
+.letter p strong, .letter b { color: var(--ink); font-weight: 600; }
+
+.subject {
+  margin: 2.8mm 0;
+  padding: 2mm 2.6mm;
+  background: var(--tint);
+  border-left: 2px solid var(--red);
+  border-radius: 0 1.4mm 1.4mm 0;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 8.9pt;
+  line-height: 1.45;
+}
+
+ul.ticks { margin: 0; padding: 0; list-style: none; }
+ul.ticks li {
+  position: relative;
+  padding-left: 4.6mm;
+  margin-bottom: 1.1mm;
+  line-height: 1.45;
+}
+ul.ticks li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.5mm;
+  width: 1.5mm;
+  height: 1.5mm;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+ol.steps { margin: 0; padding-left: 4.6mm; }
+ol.steps li { margin-bottom: 1.6mm; line-height: 1.55; }
+
+.disclaim {
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--red);
+  border-radius: 0 1.4mm 1.4mm 0;
+  padding: 2.3mm 2.8mm;
+  background: #fff;
+}
+.disclaim .sec-h { margin-top: 0; }
+
+.verify {
+  display: flex;
+  gap: 4mm;
+  align-items: center;
+  padding: 2.1mm 2.8mm;
+  background: var(--tint);
+  border-radius: 1.4mm;
+  font-size: 7.4pt;
+  line-height: 1.5;
+}
+
+.avoid { break-inside: avoid; page-break-inside: avoid; }
+
+/* ==========================================================================
+   Print
+   ========================================================================== */
+
+@page { size: A4 portrait; margin: 0; }
+
+@media print {
+  html, body { background: #fff; }
+  .app { display: block; }
+  .panel, .zoombar, .noprint { display: none !important; }
+  .stage { padding: 0; display: block; }
+  .sheetwrap { transform: none !important; gap: 0; display: block; }
+  /* No fixed height and no overflow:hidden — an invoice that grows must spill
+     onto a second page where someone can see it, never get silently cropped.
+     The form panel warns when that happens. */
+  .sheet {
+    box-shadow: none;
+    margin: 0;
+    width: 210mm;
+    min-height: 292mm;
+    break-after: page;
+    page-break-after: always;
+  }
+  .sheet:last-child { break-after: auto; page-break-after: auto; }
+  .sheet[hidden] { display: none !important; }
+  table.t th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet > .fit { zoom: var(--fit, 1); }
+  .totals .r.grand, .lh-rule, ul.ticks li::before,
+  .words, .subject, .box.tint, .verify, .sec-h {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* ==========================================================================
+   Small screens — phone and tablet
+   The A4 sheet is a fixed 210mm, so on anything narrow it must be scaled to
+   fit rather than scrolled sideways. fitZoom() in lib.js sets --zoom from the
+   available width on load and on rotate, unless the user moves the slider.
+   ========================================================================== */
+
+@media screen and (max-width: 1180px) {
+  .app { flex-direction: column; }
+  .panel {
+    position: static; width: 100%; flex: none; height: auto;
+    border-right: 0; border-bottom: 1px solid var(--rule);
+  }
+  .stage { padding: 20px 12px 60px; width: 100%; }
+  .sheetwrap { transform-origin: top left; }
+}
+
+@media screen and (max-width: 720px) {
+  .panel { padding: 16px 14px 40px; }
+  .stage { padding: 14px 8px 50px; }
+
+  /* side-by-side fields stack rather than squeeze */
+  .row, .g, .grid3 { flex-direction: column; gap: 0; }
+  .row > label, .g > label, .grid3 > label { flex: 1 1 auto !important; }
+
+  .btns { flex-direction: column; }
+  .btns button { width: 100%; flex: 1 1 auto; }
+
+  input, select, textarea { font-size: 16px; }   /* stops iOS zooming on focus */
+
+  .zoombar { flex-wrap: wrap; }
+  .zoombar input { flex: 1; width: auto; }
+}

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedAbroad — Student Documents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="doc.css">
+<style>
+  body { background: #f4f5f7; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 42px 28px 90px; }
+  .top { display: flex; align-items: center; gap: 15px; margin-bottom: 7px; }
+  .top img { height: 29px; }
+  .top h1 { font-size: 21px; margin: 0; letter-spacing: -.02em; }
+  .top h1 span { color: var(--red); }
+  .lede { color: var(--ink-3); font-size: 13.5px; line-height: 1.6; max-width: 640px; margin: 0 0 28px; }
+
+  .sec { background:#fff; border:1px solid var(--rule); border-radius:10px; padding:22px; margin-bottom:18px; }
+  .sec > h3 { font-size:14px; margin:0 0 4px; letter-spacing:-.01em; }
+  .sec > .note { font-size:12px; color:var(--ink-3); line-height:1.55; margin:0 0 16px; }
+  .sechead { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+
+  .stu { border:1px solid var(--rule); border-radius:9px; padding:14px 16px; margin-bottom:10px;
+         display:flex; align-items:center; gap:16px; transition:border-color .15s; }
+  .stu:hover { border-color:#c9d0d8; }
+  .stu .idy { flex:1; min-width:0; }
+  .stu .idy .nm { font-size:14px; font-weight:700; color:var(--ink); letter-spacing:-.01em; }
+  .stu .idy .mt { font-size:11.5px; color:var(--ink-3); margin-top:3px; line-height:1.5; }
+  .stu .bal { text-align:right; font-size:11.5px; color:var(--ink-3); white-space:nowrap; }
+  .stu .bal b { display:block; font-size:14px; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .stu .bal b.due { color:var(--red); }
+  .stu .go { display:flex; gap:6px; flex:0 0 auto; }
+  .stu .go a { font-size:11.5px; font-weight:600; text-decoration:none; padding:7px 11px;
+               border-radius:6px; border:1px solid var(--rule); color:var(--ink); white-space:nowrap; }
+  .stu .go a:hover { border-color:var(--red); color:var(--red); }
+  .stu .go a.p { background:var(--red); border-color:var(--red); color:#fff; }
+  .stu .go a.p:hover { background:#d93a3a; color:#fff; }
+
+  table.reg { width:100%; border-collapse:collapse; font-size:12px; }
+  table.reg th { text-align:left; font-size:9.5px; text-transform:uppercase; letter-spacing:.09em;
+                 color:var(--ink-3); font-weight:700; padding:0 10px 8px 0; border-bottom:1px solid var(--rule); }
+  table.reg td { padding:8px 10px 8px 0; border-bottom:1px solid var(--rule-2); color:var(--ink-2); }
+  table.reg td.no { font-weight:600; color:var(--ink); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  table.reg td.amt { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .pill { display:inline-block; font-size:9.5px; font-weight:700; text-transform:uppercase;
+          letter-spacing:.07em; padding:2px 7px; border-radius:20px; }
+  .pill.inv { background:var(--red-soft); color:#a12020; }
+  .pill.let { background:#eef4fb; color:#1d4e89; }
+
+  ul.todo { margin:0; padding:0; list-style:none; font-size:12.5px; }
+  ul.todo li { padding:7px 0 7px 24px; border-bottom:1px solid var(--rule-2); position:relative;
+               line-height:1.5; color:var(--ink-2); }
+  ul.todo li:last-child { border-bottom:0; }
+  ul.todo li::before { content:"○"; position:absolute; left:4px; color:var(--red); }
+  ul.todo li.done::before { content:"●"; color:#2f9e4f; }
+  ul.todo code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px;
+                 background:var(--tint); padding:1px 5px; border-radius:3px; color:var(--ink); }
+  .empty { text-align:center; padding:30px 20px; color:var(--ink-3); font-size:13px; line-height:1.6; }
+  .nums { font-size:11.5px; color:var(--ink-3); }
+  .nums b { color:var(--ink); font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <img src="assets/logo.png" alt="MedAbroad">
+    <h1>Student Documents<span>.</span></h1>
+  </div>
+  <p class="lede">Add a student once, then issue as many invoices and letters as
+     the case needs — every one already knows their passport number, their
+     university and what they have paid so far.</p>
+
+  <div class="sec">
+    <div class="sechead">
+      <div><h3>Students</h3>
+        <p class="note">Two documents per student: the tax invoice for money,
+           the confirmation letter for the admission. Both carry the same
+           Registration ID, which is how they stay tied together.</p></div>
+      <a href="student.html" style="flex:0 0 auto"><button class="primary" style="padding:9px 16px">+ Add student</button></a>
+    </div>
+    <div id="students"></div>
+    <p class="nums" style="margin:14px 0 0">
+      Next invoice <b id="nextInv">—</b> &nbsp;·&nbsp; next letter <b id="nextLet">—</b>
+    </p>
+  </div>
+
+  <div class="sec">
+    <h3>Worth filling in</h3>
+    <p class="note">These come from <code>config.js</code>. <b>They do not stop you
+       printing</b> — whatever is still blank is simply left off the document.
+       Bank details and the printed signatory name are not required by CGST Rule 46,
+       and a proprietorship may invoice under its trade name, so a document without
+       them is still valid. Fill them in when you have them.</p>
+    <ul class="todo" id="todo"></ul>
+  </div>
+
+  <div class="sec">
+    <h3>Issue register</h3>
+    <p class="note" id="regNote"></p>
+    <div style="overflow-x:auto"><table class="reg" id="reg"></table></div>
+    <div class="btns">
+      <button id="csv">Export CSV for the accountant</button>
+      <button id="backup">Back up everything</button>
+      <button id="restore">Restore from backup</button>
+    </div>
+    <input type="file" id="file" accept=".json" hidden>
+    <p class="note" style="margin:14px 0 0">
+      <b>Everything lives in this browser on this computer.</b> Issue documents from
+      one machine and press <i>Back up everything</i> to a shared drive regularly —
+      clearing browser data wipes both the students and the numbering.
+      Numbers restart at 0001 each 1 April and never skip or repeat.
+    </p>
+  </div>
+
+</div>
+
+<script src="config.js"></script>
+<script src="lib.js"></script>
+<script>
+(function () {
+  const C = MA_CONFIG, $ = s => document.querySelector(s);
+  const OUR_FEE = C.feeHeads.reduce((s, h) => s + h.amount, 0);
+
+  function paintNums() {
+    $('#nextInv').textContent = MA.nextNumber('invoice');
+    $('#nextLet').textContent = MA.nextNumber('letter');
+  }
+
+  /* ---- students -------------------------------------------------------- */
+  function paintStudents() {
+    const rows = MA.students();
+    const el = $('#students');
+    if (!rows.length) {
+      el.innerHTML = `<div class="empty">No students yet.<br>
+        Add one and both documents fill themselves in from it.</div>`;
+      return;
+    }
+    el.innerHTML = rows.map(s => {
+      const paid = MA.paidForStudent(s.id);
+      const agreed = Number(s.feeService) || OUR_FEE;
+      const bal = MA.r2(agreed - paid);
+      const docs = MA.docsForStudent(s.id);
+      const q = encodeURIComponent(s.id);
+      return `<div class="stu">
+        <div class="idy">
+          <div class="nm">${MA.escapeHtml(s.name || '(unnamed)')}</div>
+          <div class="mt">${MA.escapeHtml(s.id)}
+            ${s.univ ? ' · ' + MA.escapeHtml(s.univ) : ''}${s.country ? ', ' + MA.escapeHtml(s.country) : ''}
+            ${docs.length ? ' · ' + docs.length + ' document' + (docs.length === 1 ? '' : 's') + ' issued' : ' · nothing issued yet'}</div>
+        </div>
+        <div class="bal">outstanding<b class="${bal > 0 ? 'due' : ''}">₹ ${MA.inr(bal)}</b></div>
+        <div class="go">
+          <a class="p" href="tax-invoice.html?sid=${q}">Invoice</a>
+          <a href="admission-letter.html?sid=${q}">Letter</a>
+          <a href="student.html?id=${q}">Edit</a>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ---- setup checklist -------------------------------------------------- */
+  const LABELS = {
+    'entity.legalName': 'Legal entity name — the proprietor’s name as printed on the PAN card',
+    'bank.accountName': 'Bank account name', 'bank.accountNumber': 'Bank account number',
+    'bank.bankName': 'Bank name', 'bank.branch': 'Bank branch', 'bank.ifsc': 'IFSC code',
+    'bank.upi': 'UPI ID — delete the line in config.js if unused',
+    'signatory.name': 'Authorised signatory name',
+    'policy.refundClause': 'Refund &amp; cancellation policy text'
+  };
+
+  function scan(obj, path, out) {
+    Object.keys(obj).forEach(k => {
+      const v = obj[k], p = path ? path + '.' + k : k;
+      if (typeof v === 'string') { if (/«[^»]*»/.test(v)) out.push(p); }
+      else if (v && typeof v === 'object' && !Array.isArray(v)) scan(v, p, out);
+    });
+    return out;
+  }
+
+  const missing = scan(C, '', []);
+  const inclusive = C.priceIncludesGst;
+  const gTot = MA.gst(OUR_FEE, '27', inclusive);
+  $('#todo').innerHTML =
+    Object.keys(LABELS).map(k => {
+      const bad = missing.includes(k);
+      return `<li class="${bad ? '' : 'done'}">${LABELS[k]} — <code>${k}</code>${bad ? '' : ' ✓'}</li>`;
+    }).join('') +
+    `<li>SAC code confirmed by your CA — every line currently uses
+       <code>${[...new Set(C.feeHeads.map(h => h.sac))].join(', ')}</code>.
+       Change <code>feeHeads[].sac</code> in config.js once confirmed.</li>
+     <li>Price treatment — ₹${MA.inr0(OUR_FEE)} is treated as
+       <b>${inclusive ? 'inclusive of' : 'plus'}</b> 18% GST, so a student pays
+       <b>₹${MA.inr0(gTot.payable)}</b> in total
+       ${inclusive ? `(of which ₹${MA.inr(gTot.tax)} is GST)` : `(₹${MA.inr(gTot.tax)} of tax on top)`}.
+       The charges sheet says “all-inclusive”, which is why inclusive is the default —
+       have your CA confirm before the first invoice goes out.</li>`;
+
+  /* ---- register --------------------------------------------------------- */
+  function paintReg() {
+    const rows = MA.register(), t = $('#reg');
+    if (!rows.length) {
+      t.innerHTML = '';
+      $('#regNote').innerHTML = 'Nothing issued yet. Documents land here when you press <b>Record</b>.';
+      return;
+    }
+    const inv = rows.filter(r => r.type === 'invoice');
+    const total = inv.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const lets = rows.length - inv.length;
+    $('#regNote').innerHTML = `<b>${rows.length}</b> issued — ${inv.length} invoice${inv.length === 1 ? '' : 's'} `
+      + `totalling <b>₹${MA.inr(total)}</b>, ${lets} letter${lets === 1 ? '' : 's'}.`;
+    t.innerHTML = `<thead><tr><th>Number</th><th>Type</th><th>Date</th><th>Student</th>
+      <th>Reg. ID</th><th>University</th><th style="text-align:right">Amount</th><th>By</th></tr></thead><tbody>`
+      + rows.slice().reverse().map(r => `<tr>
+        <td class="no">${MA.escapeHtml(r.no)}</td>
+        <td><span class="pill ${r.type === 'invoice' ? 'inv' : 'let'}">${r.type === 'invoice' ? 'Invoice' : 'Letter'}</span></td>
+        <td>${MA.escapeHtml(MA.prettyDate(r.date))}</td>
+        <td>${MA.escapeHtml(r.studentName || '')}</td>
+        <td>${MA.escapeHtml(r.studentId || '')}</td>
+        <td>${MA.escapeHtml(r.university || '')}</td>
+        <td class="amt">${r.amount ? '₹ ' + MA.inr(r.amount) : '—'}</td>
+        <td>${MA.escapeHtml(r.issuedBy || '')}</td></tr>`).join('') + '</tbody>';
+  }
+
+  $('#csv').addEventListener('click', () => {
+    if (!MA.register().length) { alert('The register is empty.'); return; }
+    MA.download(`medabroad-register-${MA.fy()}.csv`, MA.registerCsv(), 'text/csv');
+  });
+
+  $('#backup').addEventListener('click', () => {
+    MA.download(`medabroad-backup-${MA.today()}.json`, MA.backupAll(), 'application/json');
+  });
+
+  $('#restore').addEventListener('click', () => $('#file').click());
+
+  $('#file').addEventListener('change', e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      let res;
+      try { res = MA.restoreAll(fr.result); }
+      catch (err) { alert('That file is not a valid backup.'); return; }
+      if (!res.students && !res.register) {
+        alert('Nothing new in that backup — everything in it is already here.'); return;
+      }
+      alert(`Restored ${res.students} student${res.students === 1 ? '' : 's'} and `
+          + `${res.register} register entr${res.register === 1 ? 'y' : 'ies'}.\n\n`
+          + 'Nothing already here was overwritten.');
+      paintStudents(); paintReg(); paintNums();
+    };
+    fr.readAsText(file);
+  });
+
+  paintNums(); paintStudents(); paintReg();
+})();
+</script>
+</body>
+</html>

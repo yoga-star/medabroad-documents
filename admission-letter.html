@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admission Confirmation Letter — MedAbroad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="doc.css">
+<style>
+  .dt { display: grid; grid-template-columns: 32mm 1fr 32mm 1fr; border: 1px solid var(--rule); border-radius: 1.4mm; overflow: hidden; }
+  .dt > div { padding: 1.5mm 2.4mm; border-bottom: 1px solid var(--rule-2); font-size: 8pt; }
+  .dt > div.k { background: var(--tint); color: var(--ink-3); font-weight: 500; }
+  .dt > div.v { color: var(--ink); font-weight: 500; }
+  .dt > div.lastrow { border-bottom: 0; }
+  .dt > div.fill { grid-column: span 2; background: #fff; }
+  .dt .flag { color: var(--red); font-weight: 700; }
+  .grp { font-size: 6.6pt; text-transform: uppercase; letter-spacing: .1em;
+         color: var(--red); font-weight: 700; margin: 3.4mm 0 1.4mm; }
+  .lh-mini { display: flex; justify-content: space-between; align-items: center;
+             padding-bottom: 2.4mm; border-bottom: 1px solid var(--rule); margin-bottom: 4mm; }
+  .lh-mini img { height: 7.5mm; }
+  .lh-mini .r { font-size: 7pt; color: var(--ink-3); text-align: right; line-height: 1.5; }
+  .lh-mini .r b { color: var(--ink); }
+  .addr { margin: 4mm 0 0; font-size: 9.4pt; line-height: 1.55; }
+  .addr .to { font-size: 6.6pt; text-transform: uppercase; letter-spacing: .1em;
+              color: var(--ink-3); font-weight: 700; margin-bottom: 1.4mm; }
+  .addr b { color: var(--ink); }
+  .twimc { font-size: 11pt; font-weight: 800; color: var(--ink); }
+
+  .who-card { background: var(--tint); border: 1px solid var(--rule); border-radius: 7px;
+              padding: 10px 12px; font-size: 11.5px; line-height: 1.55; color: var(--ink-2);
+              margin: -2px 0 12px; }
+  .who-card b { color: var(--ink); }
+  .who-card a { color: var(--red); text-decoration: none; font-weight: 600; }
+  details.adv { border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 10px; }
+  details.adv > summary { font-size: 11.5px; color: var(--ink-3); cursor: pointer;
+                          font-weight: 600; list-style: none; padding: 4px 0; }
+  details.adv > summary::before { content: "▸ "; color: var(--red); }
+  details.adv[open] > summary::before { content: "▾ "; }
+  .stepno { display:inline-flex; align-items:center; justify-content:center;
+            width:17px; height:17px; border-radius:50%; background:var(--red);
+            color:#fff; font-size:10px; font-weight:700; margin-right:7px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="panel noprint">
+    <a class="back" href="index.html">← All students &amp; register</a>
+    <h1>Admission Confirmation Letter<span class="dot">.</span></h1>
+    <p class="sub">Two pages, built from the student record.</p>
+
+    <div class="zoombar">
+      <span>Preview size</span>
+      <input type="range" id="zoom" min="45" max="115" value="66">
+      <span id="zoomv">66%</span>
+    </div>
+
+    <form id="f" autocomplete="off">
+
+      <fieldset>
+        <legend><span class="stepno">1</span>Which student</legend>
+        <label><span>Student</span><select name="sid" id="sid"></select></label>
+        <div class="who-card" id="who"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="stepno">2</span>Who is it for</legend>
+        <label><span>Addressed to</span>
+          <select name="variant">
+            <option value="twimc">To Whomsoever It May Concern — for banks and visa desks</option>
+            <option value="student">The student</option>
+          </select></label>
+        <label><span>Issued for the purpose of</span>
+          <select name="purpose">
+            <option>education loan application</option>
+            <option>student visa application</option>
+            <option>the student’s records</option>
+            <option>passport / police verification</option>
+            <option>foreign exchange remittance</option>
+          </select></label>
+        <label><span>Prepared by</span><input name="issuedBy"></label>
+      </fieldset>
+
+      <details class="adv">
+        <summary>Adjust — only if this case is unusual</summary>
+        <label><span>Reference number</span><input name="refNo" id="refNo" readonly></label>
+        <label><span>Date of issue</span><input type="date" name="issDate"></label>
+        <p class="hint">Everything else — passport, NEET, university, fees, next
+          steps — comes from the student record. Change it there and it changes
+          on every document at once.</p>
+        <p class="hint" id="editLink"></p>
+      </details>
+
+    </form>
+
+    <div id="banner" class="banner info">Pick a student to begin.</div>
+
+    <div class="btns">
+      <button class="primary" id="btnPrint" type="button">Print / Save as PDF</button>
+      <button id="btnCommit" type="button">Record</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="sheetwrap" id="wrap">
+      <div class="sheet" id="p1"></div>
+      <div class="sheet" id="p2"></div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="lib.js"></script>
+<script>
+(function () {
+  const C = MA_CONFIG, E = C.entity;
+  const $ = s => document.querySelector(s);
+  const f = $('#f'), p1 = $('#p1'), p2 = $('#p2');
+
+  const roster = MA.students();
+  $('#sid').innerHTML = roster.length
+    ? roster.map(s => `<option value="${s.id}">${MA.escapeHtml(s.name || s.id)} — ${MA.escapeHtml(s.id)}</option>`).join('')
+    : '<option value="">— no students yet —</option>';
+
+  f.issDate.value = MA.today();
+  $('#refNo').value = MA.nextNumber('letter');
+  const draft = MA.autosave(f, 'letter');
+  /* arriving from a student row picks that student, overriding any saved draft */
+  const qsid = new URLSearchParams(location.search).get('sid');
+  if (qsid && MA.getStudent(qsid)) f.sid.value = qsid;
+  else if (roster.length && !MA.getStudent(f.sid.value)) f.sid.value = roster[0].id;
+
+  const student = () => MA.getStudent(f.sid.value) || {};
+  const g   = n => f.elements[n] ? String(f.elements[n].value).trim() : '';
+  const or  = (v, ph) => v ? MA.escapeHtml(v) : `«${ph}»`;
+  const orD = (v, ph) => v ? MA.prettyDate(v) : `«${ph}»`;
+  const money = n => '₹ ' + MA.inr(n);
+  const kv = (k, v, flag) => `<div class="k">${k}</div><div class="v${flag ? ' flag' : ''}">${v}</div>`;
+
+  /* Optional field: prints if filled, vanishes if not. Nothing optional may
+     emit a «placeholder», because a «placeholder» blocks printing. */
+  const has = v => v != null && String(v).trim() !== '';
+
+  /* Builds a details grid from [label, value, flagIfTrue] triples, dropping any
+     row the staff left blank. Returns '' if the whole group is empty, so the
+     section heading can be dropped with it. */
+  function dtGrid(rows) {
+    const live = rows.filter(r => has(r[1]));
+    if (!live.length) return '';
+    const cells = [];
+    live.forEach(([k, v, flag]) => {
+      cells.push(`<div class="k">${k}</div>`, `<div class="v${flag ? ' flag' : ''}">${v}</div>`);
+    });
+    /* an odd number of rows leaves half a row — fill it with one plain cell
+       rather than an empty tinted label box */
+    if (live.length % 2) cells.push('<div class="fill"></div>');
+    const lastRow = live.length % 2 ? 3 : 4;
+    for (let i = Math.max(0, cells.length - lastRow); i < cells.length; i++) {
+      cells[i] = cells[i].replace('class="', 'class="lastrow ');
+    }
+    return '<div class="dt">' + cells.join('') + '</div>';
+  }
+
+  const section = (title, grid) => grid ? `<div class="grp">${title}</div>${grid}` : '';
+
+  function render() {
+    const s = student();
+    const twimc = g('variant') === 'twimc';
+    const y1 = MA.r2((+s.feeTuition || 0) + (+s.feeHostel || 0) + (+s.feeOneTime || 0) + (+s.feeService || 0));
+
+    /* only the fee lines that were actually filled in */
+    const feeRows = [
+      ['Tuition fee — per academic year', +s.feeTuition || 0],
+      ['Hostel &amp; accommodation — per academic year', +s.feeHostel || 0],
+      ['One-time university charges — admission, registration and insurance', +s.feeOneTime || 0],
+      [MA.escapeHtml(E.tradeName) + ' service fee', +s.feeService || 0]
+    ].filter(r => r[1] > 0);
+
+    $('#who').innerHTML = s.id ? `
+      <b>${MA.escapeHtml(s.name || '—')}</b> · ${MA.escapeHtml(s.id)}<br>
+      ${MA.escapeHtml(s.univ || 'university not set')}, ${MA.escapeHtml(s.country || '')}<br>
+      NEET ${MA.escapeHtml(s.neetStatus || 'not recorded')} ·
+      Passport ${MA.escapeHtml(s.passport || 'not recorded')}
+      &nbsp;·&nbsp; <a href="student.html?id=${encodeURIComponent(s.id)}">Edit</a>`
+      : `No student selected. <a href="student.html">Add a student</a> first.`;
+    $('#editLink').innerHTML = s.id
+      ? `<a href="student.html?id=${encodeURIComponent(s.id)}" style="color:var(--red);font-weight:600;text-decoration:none">Edit ${MA.escapeHtml(s.name || s.id)} →</a>` : '';
+
+    /* ---------- page 1 ------------------------------------------------- */
+    p1.innerHTML = `
+    <div class="lh">
+      <div>
+        <img class="lh-logo" src="${E.logo}" alt="MedAbroad">
+        <div class="lh-legal">
+          ${MA.cfg(E.legalName)
+            ? '<b>' + MA.escapeHtml(MA.cfg(E.legalName)) + '</b>&nbsp;·&nbsp;' + E.constitution + '&nbsp;·&nbsp;trading as <b>' + E.tradeName + '</b>'
+            : '<b>' + E.tradeName + '</b>&nbsp;·&nbsp;' + E.constitution}<br>
+          ${E.addressLines.join('<br>')} · ${E.state} — State Code ${E.stateCode}
+        </div>
+      </div>
+      <div class="lh-right">
+        <span class="k">GSTIN</span> <b>${E.gstin}</b><br>
+        <span class="k">PAN</span> <b>${E.pan}</b><br>
+        <span class="k">Phone</span> ${E.phone}<br>
+        <span class="k">Email</span> ${E.email}<br>
+        <span class="k">Web</span> ${E.web}
+      </div>
+    </div>
+    <div class="lh-rule"></div>
+
+    <div class="title">
+      <h2>ADMISSION CONFIRMATION LETTER</h2>
+      <div class="copy">${twimc ? 'For submission to third parties' : 'Student copy'}</div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;font-size:8.4pt">
+      <div><span class="lbl">Reference</span><span class="val strong">${or(g('refNo'), 'Ref no.')}</span></div>
+      <div style="text-align:right"><span class="lbl">Date</span><span class="val">${orD(g('issDate'), 'Date')}</span></div>
+    </div>
+
+    <div class="addr">
+      ${twimc ? `<div class="twimc">TO WHOMSOEVER IT MAY CONCERN</div>`
+        : `<div class="to">To</div><b>${or(s.name, 'Student full name')}</b><br>
+           ${s.addr ? MA.escapeHtml(s.addr).replace(/\n/g, '<br>') : '«Student address»'}
+           ${s.city ? '<br>' + MA.escapeHtml(s.city) + ' — ' + MA.escapeHtml(s.pin || '') : ''}`}
+    </div>
+
+    <div class="subject">
+      Subject: Confirmation of admission secured by ${or(s.name, 'student name')}
+      to the ${or(s.course, 'course')} programme at ${or(s.univ, 'university')}${
+        has(s.univCity) ? ', ' + MA.escapeHtml(s.univCity) : ''},
+      ${or(s.country, 'country')}${
+        has(s.session) ? ', for the academic session ' + MA.escapeHtml(s.session) : ''}.
+    </div>
+
+    <div class="letter">
+      ${twimc ? '' : `<p>Dear ${or(s.name, 'student name')},</p>`}
+      <p>This is to certify that
+      <b>${has(s.title) ? MA.escapeHtml(s.title) + ' ' : ''}${or(s.name, 'student full name')}</b>${
+        has(s.father) ? ', child of <b>' + MA.escapeHtml(s.father) + '</b>' : ''},
+      registered with <b>${MA.escapeHtml(E.tradeName)}</b>${
+        has(s.regDate) ? ' on <b>' + MA.prettyDate(s.regDate) + '</b>' : ''}
+      under Registration ID <b>${or(s.id, 'registration ID')}</b>, and applied for
+      admission to the <b>${or(s.course, 'course')}</b> programme at
+      <b>${or(s.univ, 'university')}</b>${has(s.univCity) ? ', ' + MA.escapeHtml(s.univCity) : ''},
+      ${or(s.country, 'country')}, through this consultancy.</p>
+
+      <p>We further confirm that <b>${or(s.univ, 'university')}</b> has ${
+        has(s.admNo) || has(s.admDate)
+          ? `issued an Admission / Offer Letter${has(s.admNo) ? ' bearing reference <b>' + MA.escapeHtml(s.admNo) + '</b>' : ''}${has(s.admDate) ? ' dated <b>' + MA.prettyDate(s.admDate) + '</b>' : ''}, admitting`
+          : 'admitted'} the above-named student to the
+      <b>${or(s.course, 'course')}</b> programme${
+        has(s.session) ? ' for the academic session <b>' + MA.escapeHtml(s.session) + '</b>' : ''}.
+      The particulars are set out below.</p>
+
+      <p>This letter is issued at the request of the student for the purpose of
+      <b>${or(g('purpose'), 'purpose')}</b>, and reflects the position as on the date of issue.</p>
+    </div>
+
+    ${section('Student particulars', dtGrid([
+      ['Full name', or(s.name, 'Full name')],
+      ['Registration ID', or(s.id, 'Reg. ID')],
+      ['Father’s name', MA.escapeHtml(s.father || '')],
+      ['Mother’s name', MA.escapeHtml(s.mother || '')],
+      ['Date of birth', has(s.dob) ? MA.prettyDate(s.dob) : ''],
+      ['Nationality', MA.escapeHtml(s.nationality || '')],
+      ['Passport no.', MA.escapeHtml(s.passport || '')],
+      ['Passport valid until', has(s.passportTill) ? MA.prettyDate(s.passportTill) : '']
+    ]))}
+
+    ${section('Eligibility', dtGrid([
+      ['NEET roll no.', MA.escapeHtml(s.neetRoll || '')],
+      ['NEET year', MA.escapeHtml(s.neetYear || '')],
+      ['NEET status', MA.escapeHtml(s.neetStatus || ''), has(s.neetStatus) && s.neetStatus !== 'Qualified'],
+      ['Class 12 PCB', has(s.pcb) ? MA.escapeHtml(s.pcb) + ' %' : '']
+    ]))}
+
+    ${section('Admission particulars', dtGrid([
+      ['University', or(s.univ, 'University')],
+      [has(s.univCity) && has(s.country) ? 'City, country' : has(s.univCity) ? 'City' : 'Country',
+       [s.univCity, s.country].filter(has).map(MA.escapeHtml).join(', ')],
+      ['Course', or(s.course, 'Course')],
+      ['Duration', MA.escapeHtml(s.dur || '')],
+      ['Medium of instruction', MA.escapeHtml(s.medium || ''), has(s.medium) && s.medium !== 'English'],
+      ['Academic session', MA.escapeHtml(s.session || '')],
+      ['University letter no.', MA.escapeHtml(s.admNo || '')],
+      ['Letter dated', has(s.admDate) ? MA.prettyDate(s.admDate) : ''],
+      ['Commences on', has(s.commence) ? MA.prettyDate(s.commence) : ''],
+      ['Report by', has(s.reportBy) ? MA.prettyDate(s.reportBy) : '']
+    ]))}
+
+    <div class="foot"><div class="pagefoot">
+      <span>${MA.escapeHtml(E.tradeName)} · ${or(g('refNo'), 'Ref no.')}</span>
+      <span>Page 1 of 2 — continued overleaf</span>
+    </div></div>`;
+
+    /* ---------- page 2 ------------------------------------------------- */
+    p2.innerHTML = `
+    <div class="lh-mini">
+      <img src="${E.logo}" alt="MedAbroad">
+      <div class="r"><b>${or(g('refNo'), 'Ref no.')}</b><br>
+        ${or(s.name, 'Student name')} · ${or(s.id, 'Reg. ID')}</div>
+    </div>
+
+    ${feeRows.length ? `
+    <div class="grp">Fee summary — as advised by the university</div>
+    <table class="t">
+      <thead><tr><th>Particulars</th><th class="amt num">Amount (₹)</th></tr></thead>
+      <tbody>${feeRows.map(r =>
+        `<tr><td>${r[0]}</td><td class="amt num">${MA.inr(r[1])}</td></tr>`).join('')}</tbody>
+    </table>
+    <div class="totals"><div class="r sep"><span>Indicative first-year outlay</span><span>${money(y1)}</span></div></div>
+    <p class="fine" style="margin-top:2mm">${
+      has(s.feeExcl) ? '<b>Not included:</b> ' + MA.escapeHtml(s.feeExcl) + ' ' : ''}
+      <b>University fees are payable by the student directly to the university;
+      ${MA.escapeHtml(E.tradeName)} does not collect them.</b>
+      They are set by the university and are subject to revision by it. Rupee figures
+      are indicative and will vary with the exchange rate on the date of remittance.</p>` : ''}
+
+    ${section('Next steps', dtGrid([
+      ['Invitation letter', MA.escapeHtml(s.invStatus || '')],
+      ['Ministry of Education approval', MA.escapeHtml(s.moeStatus || '')]
+    ]))}
+    ${has(s.pending) ? `<p class="fine" style="margin-top:2mm"><b>Still to reach ${MA.escapeHtml(E.tradeName)}:</b>
+      ${MA.escapeHtml(s.pending)}</p>` : ''}
+    <p class="fine">The visa application will be initiated once the invitation letter
+      is received. The student must complete the prescribed medical examination,
+      including an HIV test, before the visa is applied for. Travel booking and
+      arrival assistance at the destination are arranged by
+      ${MA.escapeHtml(E.tradeName)} once the visa is stamped.</p>
+
+    <div class="disclaim avoid" data-lint-skip>
+      <div class="sec-h">Important — please read before relying on this letter</div>
+      <ul class="ticks" style="font-size:8.2pt">
+        <li>${MA.escapeHtml(E.tradeName)} acts solely as a facilitator and authorised
+            representative in the admission process. <b>The admission is granted by the
+            university named above, and by no one else.</b> This letter records that
+            admission; it does not itself create one.</li>
+        <li>The admission is subject to verification of the student’s original documents
+            by the university, to approval of the student visa by the competent
+            authorities, and to the student being found medically fit.</li>
+        <li>The student is advised to obtain the <b>Eligibility Certificate from the
+            National Medical Commission (NMC)</b> before departure from India.</li>
+        <li>It is the student’s responsibility to satisfy themselves that this course
+            meets the NMC Foreign Medical Graduate Licentiate Regulations — a course of
+            at least 54 months, followed by a 12-month internship at the same
+            institution, taught in English, with the entire training undertaken in the
+            same country — which is what makes a graduate eligible to sit the
+            FMGE / NExT examination in India.</li>
+        <li>${MA.escapeHtml(E.tradeName)} makes <b>no representation as to the outcome of
+            any Indian licensing examination</b>, and gives no assurance of registration
+            with the NMC or any State Medical Council, of internship placement in India,
+            or of employment.</li>
+        <li>This letter is valid as on its date of issue and is issued without prejudice.</li>
+      </ul>
+    </div>
+
+    <div class="verify avoid" style="margin-top:4mm">
+      <div style="flex:1"><span class="lbl">Verification</span>
+        ${MA.escapeHtml(C.policy.verificationNote.replace('{EMAIL}', E.email).replace('{PHONE}', E.phone))}</div>
+      <div style="flex:0 0 44mm;text-align:right">
+        <span class="lbl">Quote this reference</span>
+        <span class="val strong" style="font-size:9.4pt">${or(g('refNo'), 'Ref no.')}</span></div>
+    </div>
+
+    <div class="foot">
+      <div class="sign avoid">
+        <div class="seal">Company seal</div>
+        <div class="who">
+          <span class="line"></span>
+          ${MA.cfg(C.signatory.name) ? '<b>' + MA.escapeHtml(MA.cfg(C.signatory.name)) + '</b><br>' : ''}
+          ${MA.escapeHtml(C.signatory.designation)}, ${MA.escapeHtml(E.tradeName)}<br>
+          ${MA.escapeHtml(C.signatory.place)} · ${orD(g('issDate'), 'Date')}
+        </div>
+      </div>
+      <div class="pagefoot">
+        <span>${MA.escapeHtml(E.tradeName)} · ${E.gstin}</span>
+        <span>Page 2 of 2 · Prepared by ${or(g('issuedBy'), 'staff name')}</span>
+      </div>
+    </div>`;
+
+    /* preflight across both sheets at once */
+    const holder = document.createElement('div');
+    holder.style.cssText = 'position:absolute;left:-99999px;top:0;width:210mm';
+    holder.appendChild(p1.cloneNode(true));
+    holder.appendChild(p2.cloneNode(true));
+    document.body.appendChild(holder);
+    const ok = MA.preflight(holder, $('#banner'));
+    holder.remove();
+
+    /* each page fits its own sheet, so the letter can never become three */
+    MA.fitToPage(p1);
+    MA.fitToPage(p2);
+    return ok;
+  }
+
+  f.addEventListener('input', render);
+  f.addEventListener('change', render);
+
+  MA.fitZoom($('#zoom'), $('#zoomv'));
+
+  $('#btnPrint').addEventListener('click', () => {
+    if (!render()) { $('#banner').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    window.print();
+  });
+
+  $('#btnCommit').addEventListener('click', () => {
+    if (!render()) { alert('Fix the flagged items first.'); return; }
+    const s = student(), no = g('refNo');
+    if (MA.isIssued(no)) { alert(no + ' is already in the register.'); return; }
+    MA.commit({
+      no, type: 'letter', fy: MA.fy(g('issDate')), date: g('issDate'),
+      studentId: s.id, studentName: s.name, university: s.univ,
+      country: s.country, amount: '', issuedBy: g('issuedBy')
+    });
+    draft.clear();
+    alert(no + ' recorded in the register.');
+    location.reload();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

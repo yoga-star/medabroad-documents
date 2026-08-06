@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tax Invoice cum Receipt — MedAbroad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="doc.css">
+<style>
+  .who-card { background: var(--tint); border: 1px solid var(--rule); border-radius: 7px;
+              padding: 10px 12px; font-size: 11.5px; line-height: 1.55; color: var(--ink-2);
+              margin: -2px 0 12px; }
+  .who-card b { color: var(--ink); }
+  .who-card a { color: var(--red); text-decoration: none; font-weight: 600; }
+  details.adv { border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 10px; }
+  details.adv > summary { font-size: 11.5px; color: var(--ink-3); cursor: pointer;
+                          font-weight: 600; list-style: none; padding: 4px 0; }
+  details.adv > summary::before { content: "▸ "; color: var(--red); }
+  details.adv[open] > summary::before { content: "▾ "; }
+  details.adv > summary:hover { color: var(--red); }
+  .stepno { display:inline-flex; align-items:center; justify-content:center;
+            width:17px; height:17px; border-radius:50%; background:var(--red);
+            color:#fff; font-size:10px; font-weight:700; margin-right:7px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="panel noprint">
+    <a class="back" href="index.html">← All students &amp; register</a>
+    <h1>Tax Invoice cum Receipt<span class="dot">.</span></h1>
+    <p class="sub">Three steps. The tax, the words and the balance work
+       themselves out.</p>
+
+    <div class="zoombar">
+      <span>Preview size</span>
+      <input type="range" id="zoom" min="45" max="115" value="72">
+      <span id="zoomv">72%</span>
+    </div>
+
+    <form id="f" autocomplete="off">
+
+      <fieldset>
+        <legend><span class="stepno">1</span>Which student</legend>
+        <label><span>Student</span><select name="sid" id="sid"></select></label>
+        <div class="who-card" id="who"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="stepno">2</span>What they are paying for</legend>
+        <label><span>Payment stage</span><select name="stage" id="stage"></select></label>
+        <p class="hint" id="stageHint"></p>
+        <label class="check">
+          <input type="checkbox" name="paOn" id="paOn">
+          <span style="margin:0">This payment also collects money for the university
+            <span style="color:var(--ink-3)">(pure agent — no GST on it). Rare: students
+            normally pay the university directly.</span></span></label>
+        <div id="paBox" hidden></div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="stepno">3</span>How they paid</legend>
+        <div class="row">
+          <label><span>Amount received (₹)</span><input type="number" name="rcvAmt" step="0.01" min="0"></label>
+          <label><span>On</span><input type="date" name="rcvDate"></label>
+        </div>
+        <div class="row">
+          <label><span>Mode</span>
+            <select name="rcvMode">
+              <option>UPI</option><option>NEFT</option><option>RTGS</option>
+              <option>IMPS</option><option>Card</option><option>Cheque</option>
+              <option>Bank transfer</option><option>Cash</option>
+            </select></label>
+          <label><span>UTR / txn / cheque no.</span><input name="rcvRef"></label>
+        </div>
+        <label><span>Prepared by</span><input name="issuedBy"></label>
+        <p class="hint" id="ledgerHint"></p>
+      </fieldset>
+
+      <details class="adv">
+        <summary>Adjust — only if this case is unusual</summary>
+
+        <label><span>Invoice number</span><input name="invNo" id="invNo" readonly></label>
+        <div class="row">
+          <label><span>Invoice date</span><input type="date" name="invDate"></label>
+          <label><span>Copy</span>
+            <select name="copy">
+              <option>Original for Recipient</option>
+              <option>Duplicate for Supplier</option>
+              <option>Extra Copy</option>
+            </select></label>
+        </div>
+
+        <label><span>Total agreed fee (₹) — leave as is unless this student’s fee differs</span>
+          <input type="number" name="agreed" step="0.01" min="0"></label>
+        <label><span>Next instalment due on</span><input type="date" name="nextDue"></label>
+        <label><span>Drawn on / remitting bank</span><input name="rcvBank"></label>
+
+        <p class="hint" style="margin-top:12px"><strong>Lines on this invoice.</strong>
+          The stage above ticks these for you. Change an amount or a SAC only if
+          this student is being charged differently.</p>
+        <div id="lines"></div>
+
+        <label class="check">
+          <input type="checkbox" name="incl" id="incl">
+          <span style="margin:0">Quoted price <b>includes</b> GST — the student pays exactly
+            the figure shown and 18% is carved out of it. Untick only if your CA
+            says tax sits on top.</span></label>
+      </details>
+
+    </form>
+
+    <div id="banner" class="banner info">Pick a student to begin.</div>
+    <div id="pageWarn"></div>
+
+    <div class="btns">
+      <button class="primary" id="btnPrint" type="button">Print / Save as PDF</button>
+      <button id="btnCommit" type="button">Record</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="sheetwrap" id="wrap"><div class="sheet" id="sheet"></div></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="lib.js"></script>
+<script>
+(function () {
+  const C = MA_CONFIG, E = C.entity;
+  const $ = s => document.querySelector(s);
+  const f = $('#f'), sheet = $('#sheet');
+  const OUR_FEE = C.feeHeads.reduce((s, h) => s + h.amount, 0);
+
+  /* ---- students -------------------------------------------------------- */
+  const roster = MA.students();
+  if (!roster.length) {
+    $('#sid').innerHTML = '<option value="">— no students yet —</option>';
+  } else {
+    $('#sid').innerHTML = roster.map(s =>
+      `<option value="${s.id}">${MA.escapeHtml(s.name || s.id)} — ${MA.escapeHtml(s.id)}</option>`).join('');
+  }
+
+  $('#stage').innerHTML =
+    C.feeHeads.map(h => `<option value="${h.stage}">Stage ${h.stage} — ${h.trigger} — ₹${MA.inr0(h.amount)}</option>`).join('') +
+    `<option value="all">Full payment — all five stages — ₹${MA.inr0(OUR_FEE)}</option>` +
+    `<option value="">Custom — I’ll pick the lines under Adjust</option>`;
+
+  $('#lines').innerHTML = C.feeHeads.map(h => `
+    <div class="check" style="align-items:flex-start">
+      <input type="checkbox" name="on_${h.id}">
+      <span style="margin:0;flex:1">
+        <b style="color:var(--ink)">${MA.escapeHtml(h.label.split(' — ')[0])}</b>
+        <span style="display:flex;gap:6px;margin-top:4px">
+          <input type="number" name="amt_${h.id}" value="${h.amount}" step="0.01" min="0" style="flex:1">
+          <select name="sac_${h.id}" style="flex:1.3">
+            ${C.sacOptions.map(([v, l]) => `<option value="${v}"${v === h.sac ? ' selected' : ''}>${l}</option>`).join('')}
+          </select>
+        </span>
+      </span>
+    </div>`).join('');
+
+  $('#paBox').innerHTML = C.pureAgentHeads.map(h => `
+    <label><span>${MA.escapeHtml(h.label.replace('{UNIV}', 'university'))} (₹)</span>
+      <input type="number" name="pa_${h.id}" step="0.01" min="0" placeholder="0"></label>`).join('');
+
+  /* ---- defaults -------------------------------------------------------- */
+  f.invDate.value = MA.today();
+  f.rcvDate.value = MA.today();
+  f.incl.checked  = C.priceIncludesGst;
+  $('#invNo').value = MA.nextNumber('invoice');
+  applyStage();
+
+  const draft = MA.autosave(f, 'invoice');
+  /* arriving from a student row picks that student, overriding any saved draft */
+  const qsid = new URLSearchParams(location.search).get('sid');
+  if (qsid && MA.getStudent(qsid)) f.sid.value = qsid;
+  else if (roster.length && !MA.getStudent(f.sid.value)) f.sid.value = roster[0].id;
+
+  function student() { return MA.getStudent(f.sid.value) || {}; }
+
+  /* Picking a stage ticks its lines and pre-fills the amount received. */
+  function applyStage() {
+    const v = f.stage.value;
+    if (v === '') return;
+    C.feeHeads.forEach(h => {
+      f.elements['on_' + h.id].checked = (v === 'all') || (String(h.stage) === v);
+    });
+    const sel = C.feeHeads.filter(h => f.elements['on_' + h.id].checked);
+    f.rcvAmt.value = sel.reduce((s, h) => s + h.amount, 0).toFixed(2);
+  }
+
+  /* Picking a student pulls their pure-agent figures across. */
+  function applyStudent() {
+    const s = student();
+    f.agreed.value = s.feeService || OUR_FEE;
+    C.pureAgentHeads.forEach(h => {
+      const el = f.elements['pa_' + h.id];
+      if (el && !el.value) el.value = s['pa_' + h.id] || '';
+    });
+    const hasPa = C.pureAgentHeads.some(h => Number(s['pa_' + h.id]) > 0);
+    $('#who').innerHTML = s.id ? `
+      <b>${MA.escapeHtml(s.name || '—')}</b> · ${MA.escapeHtml(s.id)}<br>
+      ${MA.escapeHtml(s.univ || 'university not set')}, ${MA.escapeHtml(s.country || '')} ·
+      ${MA.escapeHtml(s.course || '')}<br>
+      ${MA.escapeHtml(MA.stateName(s.state) || 'state not set')} —
+      ${s.state === E.stateCode ? 'CGST + SGST' : 'IGST'}
+      &nbsp;·&nbsp; <a href="student.html?id=${encodeURIComponent(s.id)}">Edit</a>
+      ${hasPa ? '<br><span style="color:var(--red)">This student has university money on record — tick step 2 when you collect it.</span>' : ''}
+      ` : `No student selected. <a href="student.html">Add a student</a> first —
+           it takes a minute and both documents then fill themselves.`;
+  }
+
+  /* ---- read ------------------------------------------------------------ */
+  function read() {
+    const s = student();
+    const g = n => f.elements[n] ? String(f.elements[n].value).trim() : '';
+    const num = n => Number(f.elements[n] && f.elements[n].value) || 0;
+
+    const lines = C.feeHeads
+      .filter(h => f.elements['on_' + h.id].checked)
+      .map(h => ({ label: h.label, sub: h.sub,
+                   sac: f.elements['sac_' + h.id].value,
+                   amount: num('amt_' + h.id) }));
+
+    const pa = f.paOn.checked
+      ? C.pureAgentHeads
+          .map(h => ({ label: h.label.replace('{UNIV}', s.univ || 'the university'),
+                       amount: num('pa_' + h.id) }))
+          .filter(x => x.amount > 0)
+      : [];
+
+    const t = MA.gst(MA.r2(lines.reduce((a, l) => a + l.amount, 0)), s.state || '', f.incl.checked);
+    const paTotal = MA.r2(pa.reduce((a, l) => a + l.amount, 0));
+
+    return {
+      s, lines, pa, t, paTotal,
+      grand: MA.r2(t.payable + paTotal),
+      invNo: g('invNo'), invDate: g('invDate'), copy: g('copy'),
+      rcvAmt: num('rcvAmt'), rcvDate: g('rcvDate'), rcvMode: g('rcvMode'),
+      rcvRef: g('rcvRef'), rcvBank: g('rcvBank'),
+      agreed: num('agreed'), nextDue: g('nextDue'), issuedBy: g('issuedBy'),
+      paidBefore: MA.paidForStudent(s.id, g('invNo'))
+    };
+  }
+
+  /* ---- render ---------------------------------------------------------- */
+  const or = (v, ph) => v ? MA.escapeHtml(v) : `«${ph}»`;
+  const orD = (v, ph) => v ? MA.prettyDate(v) : `«${ph}»`;
+  const money = n => '₹ ' + MA.inr(n);
+
+  function render() {
+    const d = read(), s = d.s;
+    const posName = MA.stateName(s.state);
+    const B = C.bank, bk = MA.cfg;
+    const bankBits = [
+      [bk(B.accountName), bk(B.accountNumber) && 'A/c ' + bk(B.accountNumber)].filter(Boolean).join(' · '),
+      [bk(B.bankName), bk(B.branch), bk(B.ifsc) && 'IFSC ' + bk(B.ifsc)].filter(Boolean).join(', '),
+      bk(B.upi) && 'UPI ' + bk(B.upi)
+    ].filter(Boolean);
+    const bank = bankBits.map(MA.escapeHtml).join('<br>');
+    const paidToDate = MA.r2(d.paidBefore + d.t.payable);
+    const balance = MA.r2(d.agreed - paidToDate);
+
+    sheet.innerHTML = `
+    <div class="lh">
+      <div>
+        <img class="lh-logo" src="${E.logo}" alt="MedAbroad">
+        <div class="lh-legal">
+          ${MA.cfg(E.legalName)
+            ? '<b>' + MA.escapeHtml(MA.cfg(E.legalName)) + '</b>&nbsp;·&nbsp;' + E.constitution + '&nbsp;·&nbsp;trading as <b>' + E.tradeName + '</b>'
+            : '<b>' + E.tradeName + '</b>&nbsp;·&nbsp;' + E.constitution}<br>
+          ${E.addressLines.join('<br>')} · ${E.state} — State Code ${E.stateCode}
+        </div>
+      </div>
+      <div class="lh-right">
+        <span class="k">GSTIN</span> <b>${E.gstin}</b><br>
+        <span class="k">PAN</span> <b>${E.pan}</b><br>
+        <span class="k">Phone</span> ${E.phone}<br>
+        <span class="k">Email</span> ${E.email}<br>
+        <span class="k">Web</span> ${E.web}
+      </div>
+    </div>
+    <div class="lh-rule"></div>
+
+    <div class="title">
+      <h2>TAX INVOICE <span style="font-weight:600;color:var(--ink-3);font-size:9.5pt">cum Receipt</span></h2>
+      <div class="copy">${MA.escapeHtml(d.copy)}</div>
+    </div>
+
+    <div class="cols avoid">
+      <div class="box">
+        <span class="lbl">Invoice details</span>
+        <div class="kv"><span class="k">Invoice no.</span><span class="v strong">${or(d.invNo, 'Invoice no.')}</span></div>
+        <div class="kv"><span class="k">Invoice date</span><span class="v">${orD(d.invDate, 'Date')}</span></div>
+        <div class="kv"><span class="k">Reverse charge</span><span class="v">${C.policy.reverseCharge}</span></div>
+        <div class="kv"><span class="k">Student ref.</span><span class="v">${or(s.id, 'Registration ID')}</span></div>
+      </div>
+      <div class="box">
+        <span class="lbl">Billed to</span>
+        <div class="val strong" style="margin-bottom:1mm">${or(s.name, 'Student full name')}</div>
+        <div style="font-size:7.4pt;line-height:1.38">
+          ${s.father ? 'S/o, D/o ' + MA.escapeHtml(s.father) + '<br>' : ''}
+          ${s.addr ? MA.escapeHtml(s.addr).replace(/\n/g, '<br>') + '<br>' : '«Address»<br>'}
+          ${[s.city, s.pin].filter(Boolean).join(' — ') || '«City — PIN»'}<br>
+          ${posName || '«State»'} — State Code ${MA.escapeHtml(s.state || '')}<br>
+          ${or(s.phone, 'Mobile')} &nbsp;·&nbsp; ${or(s.email, 'Email')}
+        </div>
+        <div class="kv" style="margin-top:1.6mm;padding-top:1.6mm;border-top:1px solid var(--rule-2)">
+          <span class="k">Recipient GSTIN</span><span class="v">Unregistered (B2C)</span></div>
+        <div class="kv"><span class="k">Place of supply</span>
+          <span class="v strong">${posName ? MA.escapeHtml(posName) + ' (' + s.state + ')' : '«Place of supply»'}</span></div>
+      </div>
+    </div>
+
+    <div class="box tint avoid ctx" style="margin-top:2.4mm">
+      <span class="lbl">University</span><b>${or(s.univ, 'University')}</b>,
+      ${or(s.country, 'Country')}
+      <span class="lbl">Course</span><b>${or(s.course, 'Course')}</b>
+      ${s.session ? '<span class="lbl">Session</span><b>' + MA.escapeHtml(s.session) + '</b>' : ''}
+    </div>
+
+    <div class="sec-h">Services supplied <span class="note">— taxable value</span></div>
+    <table class="t">
+      <thead><tr><th class="idx">#</th><th>Description of service</th>
+        <th class="sac">SAC</th><th class="amt num">Amount (₹)</th></tr></thead>
+      <tbody>
+        ${d.lines.length ? d.lines.map((l, i) => `
+          <tr><td class="idx">${String(i + 1).padStart(2, '0')}</td>
+            <td>${MA.escapeHtml(l.label)}
+              ${l.sub ? `<span class="sub">${l.sub.map(x => '· ' + MA.escapeHtml(x)).join('<br>')}</span>` : ''}</td>
+            <td class="sac">${MA.escapeHtml(l.sac)}</td>
+            <td class="amt num">${MA.inr(l.amount)}</td></tr>`).join('')
+        : `<tr><td colspan="4" style="color:var(--red);padding:4mm 2.4mm">«Choose a payment stage»</td></tr>`}
+        <tr><td class="idx">—</td>
+          <td>${MA.escapeHtml(C.mentorship.label)}
+            <span class="sub">· ${MA.escapeHtml(C.mentorship.note)} — listed value ₹${MA.inr0(C.mentorship.listValue)}, no separate consideration.</span></td>
+          <td class="sac">—</td><td class="amt num">Nil</td></tr>
+      </tbody>
+    </table>
+
+    <div class="totals avoid">
+      <div class="r"><span>Taxable value</span><span>${money(d.t.taxable)}</span></div>
+      ${d.t.interState
+        ? `<div class="r"><span>IGST @ ${d.t.rate}%</span><span>${money(d.t.igst)}</span></div>`
+        : `<div class="r"><span>CGST @ ${d.t.halfRate}%</span><span>${money(d.t.cgst)}</span></div>
+           <div class="r"><span>SGST @ ${d.t.halfRate}%</span><span>${money(d.t.sgst)}</span></div>`}
+      <div class="r sep"><span>Total tax</span><span>${money(d.t.tax)}</span></div>
+      <div class="r"><span>Round off</span><span>${(d.t.roundOff >= 0 ? '+ ' : '− ') + MA.inr(Math.abs(d.t.roundOff))}</span></div>
+      <div class="r sep"><span>Invoice value — services</span><span>${money(d.t.payable)}</span></div>
+    </div>
+
+    ${d.pa.length ? `
+    <div class="sec-h" style="margin-top:4mm">Amounts collected as Pure Agent
+      <span class="note">— CGST Rule 33 · not part of taxable value · no GST charged</span></div>
+    <table class="t">
+      <thead><tr><th class="idx">#</th><th>Particulars</th><th class="amt num">Amount (₹)</th></tr></thead>
+      <tbody>${d.pa.map((l, i) => `<tr><td class="idx">${String(i + 1).padStart(2, '0')}</td>
+        <td>${MA.escapeHtml(l.label)}</td><td class="amt num">${MA.inr(l.amount)}</td></tr>`).join('')}</tbody>
+    </table>
+    <div class="totals"><div class="r"><span>Total collected as pure agent</span><span>${money(d.paTotal)}</span></div></div>` : ''}
+
+    <div class="totals avoid">
+      <div class="r grand"><span>Total invoice value</span><span>${money(d.grand)}</span></div>
+    </div>
+
+    <div class="words avoid">
+      <span class="lbl">Amount in words</span>
+      <span class="v">${MA.words(d.grand)}</span>
+    </div>
+
+    <div class="cols avoid" style="margin-top:4mm">
+      <div class="box">
+        <span class="lbl">Payment received</span>
+        <div class="kv"><span class="k">Amount received</span><span class="v strong">${money(d.rcvAmt)}</span></div>
+        <div class="kv"><span class="k">Mode</span><span class="v">${or(d.rcvMode, 'Mode')}</span></div>
+        <div class="kv"><span class="k">Reference</span><span class="v">${d.rcvMode === 'Cash' ? '— (cash)' : or(d.rcvRef, 'UTR / txn ref')}</span></div>
+        ${d.rcvBank ? `<div class="kv"><span class="k">Bank</span><span class="v">${MA.escapeHtml(d.rcvBank)}</span></div>` : ''}
+        <div class="kv"><span class="k">Received on</span><span class="v">${orD(d.rcvDate, 'Date')}</span></div>
+      </div>
+      <div class="box">
+        <span class="lbl">Running account — MedAbroad service fee</span>
+        <div class="kv"><span class="k">Total agreed fee</span><span class="v">${d.agreed ? money(d.agreed) : '«Total agreed fee»'}</span></div>
+        <div class="kv"><span class="k">Paid to date</span><span class="v">${money(paidToDate)}</span></div>
+        <div class="kv"><span class="k">Balance outstanding</span>
+          <span class="v strong" style="color:${balance > 0 ? 'var(--red)' : 'var(--ink)'}">${money(balance)}</span></div>
+        <div class="kv"><span class="k">Next instalment due</span>
+          <span class="v">${d.nextDue ? MA.prettyDate(d.nextDue) : '—'}</span></div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="fine avoid" style="display:flex;gap:5mm">
+        <div style="flex:1.85">
+          <b>Declaration.</b> ${MA.escapeHtml(C.policy.declaration)}<br>
+          <b>Refund &amp; cancellation.</b> ${MA.escapeHtml(C.policy.refundClause)}<br>
+          <b>Tax payable on reverse charge:</b> ${C.policy.reverseCharge}. &nbsp;${C.policy.jurisdiction}
+        </div>
+        ${bank ? `<div style="flex:1">
+          <b>Bank details for future instalments</b><br>
+          ${bank}
+        </div>` : ''}
+      </div>
+      <div class="sign avoid">
+        <div class="seal">Company seal</div>
+        <div class="who">
+          <span class="line"></span>
+          ${MA.cfg(C.signatory.name) ? '<b>' + MA.escapeHtml(MA.cfg(C.signatory.name)) + '</b><br>' : ''}
+          ${MA.escapeHtml(C.signatory.designation)}, ${MA.escapeHtml(E.tradeName)}<br>
+          Authorised Signatory
+        </div>
+      </div>
+      <div class="pagefoot">
+        <span>${MA.escapeHtml(E.tradeName)} · ${E.gstin}</span>
+        <span>${or(d.invNo, 'Invoice no.')} · Prepared by ${or(d.issuedBy, 'staff name')}</span>
+      </div>
+    </div>`;
+
+    $('#stageHint').innerHTML = d.lines.length
+      ? `Invoicing <strong>₹${MA.inr(d.t.payable)}</strong>${d.paTotal ? ` plus <strong>₹${MA.inr(d.paTotal)}</strong> for the university` : ''}
+         — ${d.t.interState ? 'IGST 18%' : 'CGST 9% + SGST 9%'}.`
+      : `Nothing selected yet.`;
+
+    $('#ledgerHint').innerHTML = s.id
+      ? `Already paid us <strong>₹${MA.inr(d.paidBefore)}</strong> · after this, balance
+         <strong>₹${MA.inr(balance)}</strong>. Read off the register — you never type it.`
+      : '';
+
+    MA.preflight(sheet, $('#banner'));
+
+    /* keep it on one page, and be honest when that needed shrinking */
+    const scale = MA.fitToPage(sheet);
+    $('#pageWarn').innerHTML = scale < 0.995
+      ? `<div class="banner info" style="margin-top:8px">Long invoice — the text was
+         scaled to <b>${Math.round(scale * 100)}%</b> so it stays on <b>one page</b>.
+         Nothing was removed.${scale <= 0.721 ? ' This is as small as it goes; it may still run to a second page.' : ''}</div>`
+      : '';
+  }
+
+  /* ---- wiring ---------------------------------------------------------- */
+  $('#sid').addEventListener('change', () => { applyStudent(); render(); });
+  $('#stage').addEventListener('change', () => { applyStage(); render(); });
+  $('#paOn').addEventListener('change', e => { $('#paBox').hidden = !e.target.checked; render(); });
+  f.addEventListener('input', render);
+  f.addEventListener('change', render);
+
+  MA.fitZoom($('#zoom'), $('#zoomv'));
+
+  $('#btnPrint').addEventListener('click', () => {
+    if (!MA.preflight(sheet, $('#banner'))) {
+      $('#banner').scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+    }
+    window.print();
+  });
+
+  $('#btnCommit').addEventListener('click', () => {
+    const d = read();
+    if (!MA.preflight(sheet, $('#banner'))) { alert('Fix the flagged items first.'); return; }
+    if (MA.isIssued(d.invNo)) { alert(d.invNo + ' is already in the register.'); return; }
+    MA.commit({
+      no: d.invNo, type: 'invoice', fy: MA.fy(d.invDate), date: d.invDate,
+      studentId: d.s.id, studentName: d.s.name,
+      university: d.s.univ, country: d.s.country,
+      amount: d.grand, svcAmount: d.t.payable, issuedBy: d.issuedBy
+    });
+    draft.clear();
+    alert(d.invNo + ' recorded.\n\nThe balance on this student’s next invoice updates automatically.');
+    location.reload();
+  });
+
+  $('#paBox').hidden = !f.paOn.checked;
+  applyStudent();
+  render();
+})();
+</script>
+</body>
+</html>

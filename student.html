@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student record — MedAbroad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="doc.css">
+<style>
+  body { background: #f4f5f7; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 40px 28px 120px; }
+  .top { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .top img { height: 26px; }
+  .top h1 { font-size: 20px; margin: 0; letter-spacing: -.02em; }
+  .top h1 span { color: var(--red); }
+  .lede { color: var(--ink-3); font-size: 13px; line-height: 1.6; margin: 0 0 24px; }
+  .card { background:#fff; border:1px solid var(--rule); border-radius:10px;
+          padding:20px 22px; margin-bottom:14px; }
+  .card > h3 { font-size:13px; margin:0 0 3px; letter-spacing:-.01em; }
+  .card > .note { font-size:12px; color:var(--ink-3); line-height:1.55; margin:0 0 15px; }
+  .g { display:flex; gap:10px; }
+  .g > label { flex:1; }
+  .bar { position:sticky; bottom:0; background:rgba(244,245,247,.94);
+         backdrop-filter:blur(8px); padding:14px 0; margin-top:4px;
+         border-top:1px solid var(--rule); display:flex; gap:10px; align-items:center; }
+  .bar .spacer { flex:1; font-size:12px; color:var(--ink-3); }
+
+  details.more { background:#fff; border:1px solid var(--rule); border-radius:10px;
+                 padding:0 22px; margin-bottom:14px; }
+  details.more > summary { cursor:pointer; list-style:none; padding:18px 0;
+                           font-size:13px; font-weight:700; letter-spacing:-.01em; }
+  details.more > summary::-webkit-details-marker { display:none; }
+  details.more > summary::before { content:"▸ "; color:var(--red); }
+  details.more[open] > summary::before { content:"▾ "; }
+  details.more > summary .sub { display:block; font-weight:400; font-size:12px;
+                                color:var(--ink-3); margin-top:3px; line-height:1.5; }
+  details.more .inner { padding-bottom:18px; }
+  .subhead { font-size:9.5px; text-transform:uppercase; letter-spacing:.1em;
+             color:var(--red); font-weight:700; margin:16px 0 9px;
+             padding-top:14px; border-top:1px solid var(--rule-2); }
+  .subhead:first-child { margin-top:0; padding-top:0; border-top:0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a class="back" href="index.html" style="display:inline-block;font-size:12px;color:var(--ink-3);text-decoration:none;margin-bottom:14px">← All students</a>
+
+  <div class="top">
+    <img src="assets/logo.png" alt="MedAbroad">
+    <h1 id="hdr">New student<span>.</span></h1>
+  </div>
+  <p class="lede">Fill in the basics and the fees — that is enough to issue both
+     documents. Anything you leave blank below simply doesn’t appear on them.</p>
+
+  <form id="f" autocomplete="off">
+
+    <div class="card">
+      <h3>Student</h3>
+      <p class="note">Name and address as on the passport. The <b>state</b> decides
+         whether the invoice charges CGST+SGST or IGST, so get that one right.</p>
+      <label><span>Full name</span><input name="name" placeholder="ANJALI RAMESH DESHPANDE"></label>
+      <label><span>Father’s / guardian’s name</span><input name="father"></label>
+      <div class="g">
+        <label><span>Mobile</span><input name="phone" placeholder="+91 98765 43210"></label>
+        <label><span>Email</span><input name="email"></label>
+      </div>
+      <label><span>Address</span><textarea name="addr" style="min-height:44px"></textarea></label>
+      <div class="g">
+        <label><span>City</span><input name="city"></label>
+        <label style="flex:0 0 100px"><span>PIN</span><input name="pin"></label>
+      </div>
+      <label><span>State</span><select name="state" id="state"></select></label>
+      <p class="hint" id="posHint" style="margin-top:-2px"></p>
+    </div>
+
+    <div class="card">
+      <h3>Course</h3>
+      <p class="note">The university’s full official name — it is named on the
+         admission letter and a bank will check it.</p>
+      <label><span>University</span><input name="univ" placeholder="Tver State Medical University"></label>
+      <div class="g">
+        <label><span>Country</span><input name="country" list="dl-country"></label>
+        <label><span>Course</span><input name="course" list="dl-course"></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Fees</h3>
+      <p class="note">University figures go on the admission letter — this is what a
+         loan officer reads. Our own fee is pre-filled at the published rate.</p>
+      <div class="g">
+        <label><span>Tuition per year (₹)</span><input type="number" name="feeTuition" min="0"></label>
+        <label><span>Hostel per year (₹)</span><input type="number" name="feeHostel" min="0"></label>
+      </div>
+      <div class="g">
+        <label><span>One-time university charges (₹)</span><input type="number" name="feeOneTime" min="0"></label>
+        <label><span>MedAbroad fee (₹)</span><input type="number" name="feeService" min="0"></label>
+      </div>
+      <p class="hint" id="feeHint"></p>
+    </div>
+
+    <details class="more">
+      <summary>More details
+        <span class="sub">Passport, NEET, admission-letter references, next steps.
+          All optional — whatever you skip is left off the documents.
+          A bank usually wants passport and NEET.</span></summary>
+      <div class="inner">
+
+        <div class="subhead">Identity</div>
+        <div class="g">
+          <label style="flex:0 0 90px"><span>Title</span>
+            <select name="title"><option value=""></option><option>Ms.</option><option>Mr.</option><option>Mx.</option></select></label>
+          <label><span>Mother’s name</span><input name="mother"></label>
+        </div>
+        <div class="g">
+          <label><span>Date of birth</span><input type="date" name="dob"></label>
+          <label><span>Nationality</span><input name="nationality" value="Indian"></label>
+        </div>
+        <div class="g">
+          <label><span>Passport no.</span><input name="passport"></label>
+          <label><span>Valid until</span><input type="date" name="passportTill"></label>
+        </div>
+        <label><span>Registered with MedAbroad on</span><input type="date" name="regDate"></label>
+
+        <div class="subhead">Eligibility</div>
+        <p class="hint">Leave blank and the letter omits this section. Without a
+          qualified NEET result there is no NMC Eligibility Certificate, and
+          without that the student cannot sit FMGE / NExT on return.</p>
+        <div class="g">
+          <label><span>NEET roll no.</span><input name="neetRoll"></label>
+          <label style="flex:0 0 100px"><span>Year</span><input name="neetYear" placeholder="2026"></label>
+        </div>
+        <div class="g">
+          <label><span>NEET status</span>
+            <select name="neetStatus"><option value=""></option><option>Qualified</option><option>Not qualified</option></select></label>
+          <label><span>Class 12 PCB %</span><input name="pcb" placeholder="82.4"></label>
+        </div>
+
+        <div class="subhead">Admission letter</div>
+        <div class="g">
+          <label><span>University city</span><input name="univCity"></label>
+          <label><span>Academic session</span><input name="session" placeholder="2026–27, September intake"></label>
+        </div>
+        <div class="g">
+          <label><span>Duration</span><input name="dur" value="6 years, including a 12-month internship"></label>
+          <label style="flex:0 0 120px"><span>Medium</span><input name="medium" value="English"></label>
+        </div>
+        <div class="g">
+          <label><span>University letter no.</span><input name="admNo"></label>
+          <label><span>Letter dated</span><input type="date" name="admDate"></label>
+        </div>
+        <div class="g">
+          <label><span>Course commences</span><input type="date" name="commence"></label>
+          <label><span>Report by</span><input type="date" name="reportBy"></label>
+        </div>
+        <label><span>Not included in the fees above</span>
+          <textarea name="feeExcl">Airfare, visa fees, medical examination and insurance charges, apostille and translation charges payable to third parties, personal expenses, and any fee revision made by the university.</textarea></label>
+
+        <div class="subhead">Money we collect for the university <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink-3)">— pure agent, Rule 33</span></div>
+        <p class="hint">Only amounts you collect and forward to the university
+          <strong>untouched, at actual cost</strong>. Kept out of the taxable value so
+          GST is never charged on the university’s money. Leave blank if the student
+          pays the university directly.</p>
+        <div id="paLines"></div>
+
+        <div class="subhead">Next steps <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink-3)">— page 2 of the letter</span></div>
+        <div class="g">
+          <label><span>Invitation letter</span>
+            <select name="invStatus">
+              <option value=""></option>
+              <option>Applied for — expected shortly</option>
+              <option>Issued by the university</option>
+              <option>Not yet applied for</option>
+            </select></label>
+          <label><span>Ministry of Education approval</span>
+            <select name="moeStatus">
+              <option value=""></option>
+              <option>In process</option><option>Approved</option>
+              <option>Not applicable for this country</option>
+            </select></label>
+        </div>
+        <label><span>Documents still to reach us</span>
+          <textarea name="pending">Original passport, Class 10 and 12 marksheets, NEET scorecard, birth certificate, eight passport-size photographs, and a medical fitness certificate including an HIV test report.</textarea></label>
+
+      </div>
+    </details>
+
+    <div class="bar">
+      <button class="primary" id="save" type="button" style="flex:0 0 auto;padding:11px 22px">Save student</button>
+      <span class="spacer" id="idNote"></span>
+      <button id="del" type="button" hidden>Delete</button>
+    </div>
+
+  </form>
+</div>
+
+<datalist id="dl-country"></datalist>
+<datalist id="dl-course"></datalist>
+
+<script src="config.js"></script>
+<script src="lib.js"></script>
+<script>
+(function () {
+  const C = MA_CONFIG, $ = s => document.querySelector(s);
+  const f = $('#f');
+
+  MA.fillStates($('#state'), '27');
+  $('#dl-country').innerHTML = C.countries.map(c => `<option value="${c}">`).join('');
+  $('#dl-course').innerHTML  = C.courses.map(c => `<option value="${c}">`).join('');
+
+  const OUR_FEE = C.feeHeads.reduce((s, h) => s + h.amount, 0);
+
+  $('#paLines').innerHTML = C.pureAgentHeads.map(h => `
+    <label><span>${h.label.replace('{UNIV}', 'the university')} (₹)</span>
+      <input type="number" name="pa_${h.id}" min="0" placeholder="0"></label>`).join('');
+
+  const id = new URLSearchParams(location.search).get('id');
+  const existing = id ? MA.getStudent(id) : null;
+  const sid = existing ? existing.id : MA.nextStudentId();
+
+  if (existing) {
+    $('#hdr').innerHTML = 'Edit student<span>.</span>';
+    Object.keys(existing).forEach(k => {
+      const el = f.elements[k];
+      if (el && k !== 'id') el.value = existing[k];
+    });
+    $('#del').hidden = false;
+    /* open More if anything in there was already filled */
+    const optional = ['title','mother','dob','passport','passportTill','regDate',
+      'neetRoll','neetYear','neetStatus','pcb','univCity','session','admNo','admDate',
+      'commence','reportBy','invStatus','moeStatus'];
+    if (optional.some(k => (existing[k] || '').trim())) document.querySelector('details.more').open = true;
+  } else {
+    f.country.value = C.countries[0];
+    f.course.value  = C.courses[0];
+    f.regDate.value = MA.today();
+    f.feeService.value = OUR_FEE;
+  }
+  $('#idNote').innerHTML = `Registration ID <b style="color:var(--ink)">${sid}</b> — ties the invoice and the letter together.`;
+
+  function hints() {
+    $('#posHint').innerHTML = f.state.value === C.entity.stateCode
+      ? `Same state as the Thane office — the invoice will charge <strong>CGST + SGST</strong>.`
+      : `Outside Maharashtra — the invoice will charge <strong>IGST</strong>.`;
+    const y1 = (+f.feeTuition.value || 0) + (+f.feeHostel.value || 0) +
+               (+f.feeOneTime.value || 0) + (+f.feeService.value || 0);
+    $('#feeHint').innerHTML = y1
+      ? `Indicative first-year outlay <strong>₹${MA.inr(y1)}</strong> — this is the number a loan officer reads.`
+      : `Leave a fee blank and its row is left off the letter.`;
+  }
+  f.addEventListener('input', hints);
+  f.addEventListener('change', hints);
+  hints();
+
+  $('#save').addEventListener('click', () => {
+    const rec = { id: sid };
+    f.querySelectorAll('[name]').forEach(el => { rec[el.name] = el.value.trim(); });
+    if (!rec.name) { alert('The student needs a name at minimum.'); f.name.focus(); return; }
+    MA.saveStudent(rec);
+    location.href = 'index.html';
+  });
+
+  $('#del').addEventListener('click', () => {
+    const docs = MA.docsForStudent(sid);
+    if (docs.length) {
+      alert(`Cannot delete — ${docs.length} issued document${docs.length === 1 ? '' : 's'} `
+          + `reference ${sid}.\n\nIssued documents and their numbering must stay intact.`);
+      return;
+    }
+    if (!confirm(`Delete ${f.name.value.trim() || sid}? This cannot be undone.`)) return;
+    MA.deleteStudent(sid);
+    location.href = 'index.html';
+  });
+})();
+</script>
+</body>
+</html>
