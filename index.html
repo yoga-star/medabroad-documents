@@ -37,6 +37,8 @@
   .stu .go a:hover { border-color:var(--red); color:var(--red); }
   .stu .go a.p { background:var(--red); border-color:var(--red); color:#fff; }
   .stu .go a.p:hover { background:#d93a3a; color:#fff; }
+  .stu .go a.q { border-color:transparent; color:var(--ink-3); }
+  .stu .go a.q:hover { border-color:var(--rule); color:var(--ink); }
 
   table.reg { width:100%; border-collapse:collapse; font-size:12px; }
   table.reg th { text-align:left; font-size:9.5px; text-transform:uppercase; letter-spacing:.09em;
@@ -69,16 +71,14 @@
     <img src="assets/logo.png" alt="MedAbroad">
     <h1>Student Documents<span>.</span></h1>
   </div>
-  <p class="lede">Add a student once, then issue as many invoices and letters as
-     the case needs — every one already knows their passport number, their
-     university and what they have paid so far.</p>
+  <p class="lede">Add a student once. Every receipt after that is three clicks —
+     who paid, which stages, how they paid.</p>
 
   <div class="sec">
     <div class="sechead">
       <div><h3>Students</h3>
-        <p class="note">Two documents per student: the tax invoice for money,
-           the confirmation letter for the admission. Both carry the same
-           Registration ID, which is how they stay tied together.</p></div>
+        <p class="note">Add a student once, then issue a receipt each time they
+           pay a stage. The admission letter is there when a bank asks for one.</p></div>
       <a href="student.html" style="flex:0 0 auto"><button class="primary" style="padding:9px 16px">+ Add student</button></a>
     </div>
     <div id="students"></div>
@@ -153,9 +153,9 @@
         </div>
         <div class="bal">outstanding<b class="${bal > 0 ? 'due' : ''}">₹ ${MA.inr(bal)}</b></div>
         <div class="go">
-          <a class="p" href="tax-invoice.html?sid=${q}">Invoice</a>
-          <a href="admission-letter.html?sid=${q}">Letter</a>
+          <a class="p" href="tax-invoice.html?sid=${q}">New receipt</a>
           <a href="student.html?id=${q}">Edit</a>
+          <a class="q" href="admission-letter.html?sid=${q}" title="Admission confirmation letter — for banks and visa desks">Letter</a>
         </div>
       </div>`;
     }).join('');

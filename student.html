@@ -52,8 +52,8 @@
     <img src="assets/logo.png" alt="MedAbroad">
     <h1 id="hdr">New student<span>.</span></h1>
   </div>
-  <p class="lede">Fill in the basics and the fees — that is enough to issue both
-     documents. Anything you leave blank below simply doesn’t appear on them.</p>
+  <p class="lede">Two cards, about twelve fields. That is everything a receipt
+     needs — fill it once and every receipt for this student writes itself.</p>
 
   <form id="f" autocomplete="off">
 
@@ -77,45 +77,39 @@
     </div>
 
     <div class="card">
-      <h3>Course</h3>
-      <p class="note">The university’s full official name — it is named on the
-         admission letter and a bank will check it.</p>
+      <h3>Case &amp; fee</h3>
+      <p class="note">Where they are going, and what we are charging.</p>
       <label><span>University</span><input name="univ" placeholder="Tver State Medical University"></label>
       <div class="g">
         <label><span>Country</span><input name="country" list="dl-country"></label>
         <label><span>Course</span><input name="course" list="dl-course"></label>
       </div>
-    </div>
-
-    <div class="card">
-      <h3>Fees</h3>
-      <p class="note">University figures go on the admission letter — this is what a
-         loan officer reads. Our own fee is pre-filled at the published rate.</p>
-      <div class="g">
-        <label style="flex:0 0 190px"><span>University quotes fees in</span>
-          <select name="feeCurrency" id="feeCurrency"></select></label>
-        <label id="rateWrap" hidden><span id="rateLabel">Rate</span>
-          <input type="number" name="feeRate" step="0.0001" min="0"></label>
-        <label id="rateDateWrap" hidden><span>Rate as on</span>
-          <input type="date" name="feeRateDate"></label>
-      </div>
-      <div class="g">
-        <label><span id="lblTuition">Tuition per year</span><input type="number" name="feeTuition" min="0"></label>
-        <label><span id="lblHostel">Hostel per year</span><input type="number" name="feeHostel" min="0"></label>
-      </div>
-      <div class="g">
-        <label><span id="lblOneTime">One-time university charges</span><input type="number" name="feeOneTime" min="0"></label>
-        <label><span>MedAbroad fee (₹)</span><input type="number" name="feeService" min="0"></label>
-      </div>
+      <label><span>MedAbroad total fee (₹)</span><input type="number" name="feeService" min="0"></label>
       <p class="hint" id="feeHint"></p>
     </div>
 
     <details class="more">
-      <summary>More details
-        <span class="sub">Passport, NEET, admission-letter references, next steps.
-          All optional — whatever you skip is left off the documents.
-          A bank usually wants passport and NEET.</span></summary>
+      <summary>Only for the admission letter
+        <span class="sub">Passport, NEET, university fees, admission references.
+          Skip all of this if you are only issuing receipts — none of it appears
+          on an invoice, and whatever you leave blank is simply left off.</span></summary>
       <div class="inner">
+
+        <div class="subhead">University fees <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink-3)">— what a loan officer reads</span></div>
+        <div class="g">
+          <label style="flex:0 0 180px"><span>University quotes in</span>
+            <select name="feeCurrency" id="feeCurrency"></select></label>
+          <label id="rateWrap" hidden><span id="rateLabel">Rate</span>
+            <input type="number" name="feeRate" step="0.0001" min="0"></label>
+          <label id="rateDateWrap" hidden><span>Rate as on</span>
+            <input type="date" name="feeRateDate"></label>
+        </div>
+        <div class="g">
+          <label><span id="lblTuition">Tuition per year</span><input type="number" name="feeTuition" min="0"></label>
+          <label><span id="lblHostel">Hostel per year</span><input type="number" name="feeHostel" min="0"></label>
+        </div>
+        <label><span id="lblOneTime">One-time university charges</span><input type="number" name="feeOneTime" min="0"></label>
+        <p class="hint" id="feeHint2"></p>
 
         <div class="subhead">Identity</div>
         <div class="g">
@@ -278,14 +272,18 @@
                          (+f.feeOneTime.value || 0), code, rate);
     const y1 = MA.r2(uni + (+f.feeService.value || 0));
 
-    $('#feeHint').innerHTML = y1
-      ? (foreign
-          ? `University fees ${MA.fmtForeign((+f.feeTuition.value||0)+(+f.feeHostel.value||0)+(+f.feeOneTime.value||0), code)}
-             = <strong>₹${MA.inr(uni)}</strong> at ₹${rate || cur.perUnit} per ${code}.
-             With our fee, indicative first-year outlay <strong>₹${MA.inr(y1)}</strong> —
-             the letter prints both figures and the rate.`
-          : `Indicative first-year outlay <strong>₹${MA.inr(y1)}</strong> — this is the number a loan officer reads.`)
-      : `Leave a fee blank and its row is left off the letter.`;
+    const hintEl2 = $('#feeHint2');
+    if (hintEl2) hintEl2.innerHTML = foreign
+      ? `${MA.fmtForeign((+f.feeTuition.value||0)+(+f.feeHostel.value||0)+(+f.feeOneTime.value||0), code)}
+         = <strong>₹${MA.inr(uni)}</strong> at ₹${rate || cur.perUnit} per ${code}.
+         The letter prints both figures and the rate.`
+      : `Leave blank and the letter omits the fee table.`;
+    /* the hint beside our own fee is about receipts, not the letter */
+    const ours = +f.feeService.value || 0;
+    $('#feeHint').innerHTML = ours
+      ? `Charged across five stages — receipts track what is paid and what is left.`
+        + (ours !== OUR_FEE ? ` <strong>Non-standard fee</strong> (published is ₹${MA.inr0(OUR_FEE)}).` : '')
+      : `Leave blank to use the published ₹${MA.inr0(OUR_FEE)}.`;
   }
   f.addEventListener('input', hints);
   f.addEventListener('change', hints);
