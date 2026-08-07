@@ -23,6 +23,32 @@
   .stepno { display:inline-flex; align-items:center; justify-content:center;
             width:17px; height:17px; border-radius:50%; background:var(--red);
             color:#fff; font-size:10px; font-weight:700; margin-right:7px; }
+
+  /* one row per stage — tick any combination, edit any amount */
+  .stagerow { display:flex; align-items:center; gap:8px; margin:0;
+              padding:7px 8px; border:1px solid var(--rule); border-radius:7px;
+              margin-bottom:6px; cursor:pointer; background:#fff; }
+  .stagerow:hover { border-color:#c9d0d8; }
+  .stagerow:has(input[type=checkbox]:checked) { border-color:var(--red); background:#fffafa; }
+  .stagerow > input[type=checkbox] { width:auto; flex:0 0 auto; margin:0; }
+  .stagerow .txt { flex:1; min-width:0; line-height:1.3; }
+  .stagerow .txt b { display:block; font-size:12px; color:var(--ink); font-weight:600; }
+  .stagerow .txt .trig { font-size:10.5px; color:var(--ink-3); }
+  .stagerow .rs { color:var(--ink-3); font-size:12px; }
+  .stagerow input.amt { flex:0 0 84px; width:84px; padding:5px 7px; font-size:12px;
+                        text-align:right; font-variant-numeric:tabular-nums; }
+
+  .lines-total { display:flex; align-items:center; gap:8px; font-size:12px;
+                 color:var(--ink-3); margin:2px 0 10px; }
+  .lines-total .grow { flex:1; }
+  .lines-total b { color:var(--ink); font-size:14px; font-variant-numeric:tabular-nums; }
+  button.mini { padding:5px 9px; font-size:11px; font-weight:600; flex:0 0 auto; }
+
+  details.sacwrap { margin:2px 0 8px; }
+  details.sacwrap > summary { font-size:11px; color:var(--ink-3); cursor:pointer;
+                              list-style:none; padding:3px 0; }
+  details.sacwrap > summary::before { content:"▸ "; color:var(--red); }
+  details.sacwrap[open] > summary::before { content:"▾ "; }
 </style>
 </head>
 <body>
@@ -51,7 +77,15 @@
 
       <fieldset>
         <legend><span class="stepno">2</span>What they are paying for</legend>
-        <label><span>Payment stage</span><select name="stage" id="stage"></select></label>
+        <p class="hint" style="margin-top:0">Tick every stage this payment covers —
+          one, two, or all five. Change an amount for a part payment.</p>
+        <div id="lines"></div>
+        <div class="lines-total">
+          <button type="button" id="tickAll" class="mini">Tick all five</button>
+          <button type="button" id="tickNone" class="mini">Clear</button>
+          <span class="grow"></span>
+          <span>Invoice total <b id="lineTotal">₹ 0.00</b></span>
+        </div>
         <p class="hint" id="stageHint"></p>
         <label class="check">
           <input type="checkbox" name="paOn" id="paOn">
@@ -77,6 +111,7 @@
           <label><span>UTR / txn / cheque no.</span><input name="rcvRef"></label>
         </div>
         <label><span>Prepared by</span><input name="issuedBy"></label>
+        <div id="rcvWarn"></div>
         <p class="hint" id="ledgerHint"></p>
       </fieldset>
 
@@ -98,11 +133,6 @@
           <input type="number" name="agreed" step="0.01" min="0"></label>
         <label><span>Next instalment due on</span><input type="date" name="nextDue"></label>
         <label><span>Drawn on / remitting bank</span><input name="rcvBank"></label>
-
-        <p class="hint" style="margin-top:12px"><strong>Lines on this invoice.</strong>
-          The stage above ticks these for you. Change an amount or a SAC only if
-          this student is being charged differently.</p>
-        <div id="lines"></div>
 
         <label class="check">
           <input type="checkbox" name="incl" id="incl">
@@ -141,6 +171,11 @@
   const f = $('#f'), sheet = $('#sheet');
   const OUR_FEE = C.feeHeads.reduce((s, h) => s + h.amount, 0);
 
+  /* declared here, not next to syncReceived() — that function is called while
+     setting the defaults, and a `let` further down would still be in its
+     temporal dead zone at that point. */
+  let rcvTouched = false;
+
   /* ---- students -------------------------------------------------------- */
   const roster = MA.students();
   if (!roster.length) {
@@ -150,24 +185,21 @@
       `<option value="${s.id}">${MA.escapeHtml(s.name || s.id)} — ${MA.escapeHtml(s.id)}</option>`).join('');
   }
 
-  $('#stage').innerHTML =
-    C.feeHeads.map(h => `<option value="${h.stage}">Stage ${h.stage} — ${h.trigger} — ₹${MA.inr0(h.amount)}</option>`).join('') +
-    `<option value="all">Full payment — all five stages — ₹${MA.inr0(OUR_FEE)}</option>` +
-    `<option value="">Custom — I’ll pick the lines under Adjust</option>`;
-
   $('#lines').innerHTML = C.feeHeads.map(h => `
-    <div class="check" style="align-items:flex-start">
+    <label class="stagerow">
       <input type="checkbox" name="on_${h.id}">
-      <span style="margin:0;flex:1">
-        <b style="color:var(--ink)">${MA.escapeHtml(h.label.split(' — ')[0])}</b>
-        <span style="display:flex;gap:6px;margin-top:4px">
-          <input type="number" name="amt_${h.id}" value="${h.amount}" step="0.01" min="0" style="flex:1">
-          <select name="sac_${h.id}" style="flex:1.3">
-            ${C.sacOptions.map(([v, l]) => `<option value="${v}"${v === h.sac ? ' selected' : ''}>${l}</option>`).join('')}
-          </select>
-        </span>
+      <span class="txt">
+        <b>Stage ${h.stage} — ${MA.escapeHtml(h.label.split(' — ')[0])}</b>
+        <span class="trig">${MA.escapeHtml(h.trigger)}</span>
       </span>
-    </div>`).join('');
+      <span class="rs">₹</span>
+      <input type="number" class="amt" name="amt_${h.id}" value="${h.amount}" step="0.01" min="0">
+    </label>`).join('')
+    + `<details class="sacwrap"><summary>SAC codes</summary>${
+        C.feeHeads.map(h => `<label><span>Stage ${h.stage}</span>
+          <select name="sac_${h.id}">${C.sacOptions.map(([v, l]) =>
+            `<option value="${v}"${v === h.sac ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`).join('')
+      }</details>`;
 
   $('#paBox').innerHTML = C.pureAgentHeads.map(h => `
     <label><span>${MA.escapeHtml(h.label.replace('{UNIV}', 'university'))} (₹)</span>
@@ -178,7 +210,7 @@
   f.rcvDate.value = MA.today();
   f.incl.checked  = C.priceIncludesGst;
   $('#invNo').value = MA.nextNumber('invoice');
-  applyStage();
+  syncReceived();
 
   const draft = MA.autosave(f, 'invoice');
   /* arriving from a student row picks that student, overriding any saved draft */
@@ -188,15 +220,18 @@
 
   function student() { return MA.getStudent(f.sid.value) || {}; }
 
-  /* Picking a stage ticks its lines and pre-fills the amount received. */
-  function applyStage() {
-    const v = f.stage.value;
-    if (v === '') return;
-    C.feeHeads.forEach(h => {
-      f.elements['on_' + h.id].checked = (v === 'all') || (String(h.stage) === v);
-    });
-    const sel = C.feeHeads.filter(h => f.elements['on_' + h.id].checked);
-    f.rcvAmt.value = sel.reduce((s, h) => s + h.amount, 0).toFixed(2);
+  /* The invoice total is the sum of the ticked lines. The amount received
+     follows it automatically — this IS a receipt, so the two should agree —
+     unless someone deliberately types a different figure, which is called out
+     rather than silently accepted. */
+  function lineTotal() {
+    return MA.r2(C.feeHeads
+      .filter(h => f.elements['on_' + h.id].checked)
+      .reduce((s, h) => s + (Number(f.elements['amt_' + h.id].value) || 0), 0));
+  }
+
+  function syncReceived() {
+    if (!rcvTouched) f.rcvAmt.value = lineTotal().toFixed(2);
   }
 
   /* Picking a student pulls their pure-agent figures across. */
@@ -440,10 +475,23 @@
       </div>
     </div>`;
 
+    const lt = lineTotal();
+    $('#lineTotal').textContent = '₹ ' + MA.inr(lt);
     $('#stageHint').innerHTML = d.lines.length
-      ? `Invoicing <strong>₹${MA.inr(d.t.payable)}</strong>${d.paTotal ? ` plus <strong>₹${MA.inr(d.paTotal)}</strong> for the university` : ''}
+      ? `${d.lines.length} stage${d.lines.length > 1 ? 's' : ''} · invoicing
+         <strong>₹${MA.inr(d.t.payable)}</strong>${d.paTotal ? ` plus <strong>₹${MA.inr(d.paTotal)}</strong> for the university` : ''}
          — ${d.t.interState ? 'IGST 18%' : 'CGST 9% + SGST 9%'}.`
-      : `Nothing selected yet.`;
+      : `<span style="color:var(--red)">Tick at least one stage.</span>`;
+
+    /* a receipt should say it received what it charged */
+    const gap = MA.r2(d.rcvAmt - d.t.payable);
+    $('#rcvWarn').innerHTML = (d.lines.length && Math.abs(gap) > 0.005)
+      ? `<div class="banner bad" style="margin:6px 0 0">Received <b>₹${MA.inr(d.rcvAmt)}</b>
+         but the invoice charges <b>₹${MA.inr(d.t.payable)}</b>
+         (${gap > 0 ? 'over' : 'short'} by ₹${MA.inr(Math.abs(gap))}).
+         A receipt should record what it charged — either change a stage amount above,
+         or set the received amount to match.</div>`
+      : '';
 
     $('#ledgerHint').innerHTML = s.id
       ? `Already paid us <strong>₹${MA.inr(d.paidBefore)}</strong> · after this, balance
@@ -463,7 +511,24 @@
 
   /* ---- wiring ---------------------------------------------------------- */
   $('#sid').addEventListener('change', () => { applyStudent(); render(); });
-  $('#stage').addEventListener('change', () => { applyStage(); render(); });
+
+  /* ticking a stage, or editing its amount, recomputes everything */
+  $('#lines').addEventListener('change', e => {
+    if (e.target.type === 'checkbox') { syncReceived(); render(); }
+  });
+  $('#lines').addEventListener('input', e => {
+    if (e.target.classList.contains('amt')) { syncReceived(); render(); }
+  });
+  $('#tickAll').addEventListener('click', () => {
+    C.feeHeads.forEach(h => { f.elements['on_' + h.id].checked = true; });
+    rcvTouched = false; syncReceived(); render();
+  });
+  $('#tickNone').addEventListener('click', () => {
+    C.feeHeads.forEach(h => { f.elements['on_' + h.id].checked = false; });
+    rcvTouched = false; syncReceived(); render();
+  });
+  /* once someone edits the received amount by hand we stop overwriting it */
+  f.rcvAmt.addEventListener('input', () => { rcvTouched = true; render(); });
   $('#paOn').addEventListener('change', e => { $('#paBox').hidden = !e.target.checked; render(); });
   f.addEventListener('input', render);
   f.addEventListener('change', render);
