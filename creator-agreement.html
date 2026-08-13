@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Creator Agreement — MedAbroad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="doc.css">
+<style>
+  .who-card { background: var(--tint); border: 1px solid var(--rule); border-radius: 7px;
+              padding: 10px 12px; font-size: 11.5px; line-height: 1.55; color: var(--ink-2);
+              margin: -2px 0 12px; }
+  .who-card b { color: var(--ink); }
+  details.adv { border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 10px; }
+  details.adv > summary { font-size: 11.5px; color: var(--ink-3); cursor: pointer;
+                          font-weight: 600; list-style: none; padding: 4px 0; }
+  details.adv > summary::before { content: "▸ "; color: var(--red); }
+  details.adv[open] > summary::before { content: "▾ "; }
+  .stepno { display:inline-flex; align-items:center; justify-content:center;
+            width:17px; height:17px; border-radius:50%; background:var(--red);
+            color:#fff; font-size:10px; font-weight:700; margin-right:7px; }
+
+  /* ---- agreement typography ---- */
+  .agr { font-size: 8.6pt; line-height: 1.5; color: var(--ink-2); }
+  .agr h3 { font-size: 8pt; text-transform: uppercase; letter-spacing: .09em;
+            color: var(--ink); font-weight: 700; margin: 3.4mm 0 1.4mm;
+            padding-bottom: .9mm; border-bottom: 1px solid var(--rule); }
+  .agr ol { margin: 0; padding-left: 6mm; }
+  .agr ol > li { margin-bottom: 1.5mm; }
+  .agr ol ol { margin-top: 1.2mm; padding-left: 5mm; list-style: lower-alpha; }
+  .agr b { color: var(--ink); font-weight: 600; }
+  .agr p { margin: 0 0 2mm; }
+
+  .parties { display: flex; gap: 5mm; margin: 3mm 0; }
+  .parties > div { flex: 1; border: 1px solid var(--rule); border-radius: 1.4mm;
+                   padding: 2.4mm 2.8mm; }
+  .parties .role { font-size: 6.4pt; text-transform: uppercase; letter-spacing: .1em;
+                   color: var(--red); font-weight: 700; margin-bottom: 1mm; }
+  .parties .nm { font-size: 9pt; font-weight: 700; color: var(--ink); }
+  .parties .dt { font-size: 7.4pt; line-height: 1.45; color: var(--ink-3); margin-top: .8mm; }
+
+  .paytab { width: 100%; border-collapse: collapse; margin-top: 1.5mm; }
+  .paytab td { padding: 1.4mm 2.2mm; border-bottom: 1px solid var(--rule-2); font-size: 8.2pt; }
+  .paytab td:last-child { text-align: right; font-variant-numeric: tabular-nums;
+                          white-space: nowrap; color: var(--ink); font-weight: 500; }
+  .paytab tr.tot td { border-top: 1px solid var(--rule); border-bottom: 0;
+                      font-weight: 700; color: var(--ink); padding-top: 1.8mm; }
+  .paytab tr.net td { background: var(--tint); font-weight: 700; color: var(--ink); }
+
+  .sig2 { display: flex; gap: 10mm; margin-top: 6mm; }
+  .sig2 > div { flex: 1; }
+  .sig2 .lbl2 { font-size: 6.4pt; text-transform: uppercase; letter-spacing: .1em;
+                color: var(--ink-3); font-weight: 700; margin-bottom: 8mm; }
+  .sig2 .rule2 { border-top: 1px solid var(--ink); padding-top: 1.4mm;
+                 font-size: 7.6pt; line-height: 1.5; }
+  .sig2 .rule2 b { color: var(--ink); font-size: 8.4pt; }
+  .wit { display: flex; gap: 10mm; margin-top: 5mm; font-size: 7.2pt; color: var(--ink-3); }
+  .wit > div { flex: 1; }
+  .wit .rule3 { border-top: 1px dashed var(--rule); padding-top: 1.2mm; margin-top: 7mm; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="panel noprint">
+    <a class="back" href="index.html">← All students &amp; register</a>
+    <h1>Content Creator Agreement<span class="dot">.</span></h1>
+    <p class="sub">A fixed-term service contract — not a bond. Bonds imply a
+       penalty for leaving and are largely unenforceable here.</p>
+
+    <div class="zoombar">
+      <span>Preview size</span>
+      <input type="range" id="zoom" min="45" max="115" value="66">
+      <span id="zoomv">66%</span>
+    </div>
+
+    <form id="f" autocomplete="off">
+
+      <fieldset>
+        <legend><span class="stepno">1</span>The creator</legend>
+        <label><span>Full name</span><input name="cName" placeholder="Gajanandini Devendra Girase"></label>
+        <label><span>Address</span><textarea name="cAddr" style="min-height:44px"></textarea></label>
+        <div class="row">
+          <label><span>City</span><input name="cCity"></label>
+          <label style="flex:0 0 100px"><span>PIN</span><input name="cPin"></label>
+        </div>
+        <div class="row">
+          <label><span>Mobile</span><input name="cPhone"></label>
+          <label><span>Email</span><input name="cEmail"></label>
+        </div>
+        <div class="row">
+          <label><span>PAN</span><input name="cPan" placeholder="ABCDE1234F" style="text-transform:uppercase"></label>
+          <label><span>Channel / handle</span><input name="cHandle" placeholder="@handle"></label>
+        </div>
+        <p class="hint" id="panHint"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="stepno">2</span>The deal</legend>
+        <div class="row">
+          <label><span>Videos per month</span><input type="number" name="perMonth" min="1"></label>
+          <label><span>Term (months)</span><input type="number" name="months" min="1"></label>
+        </div>
+        <div class="row">
+          <label><span>Paid per month (₹)</span><input type="number" name="netMonthly" min="0"></label>
+          <label><span>Starts on</span><input type="date" name="startDate"></label>
+        </div>
+        <p class="hint" id="dealHint"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="stepno">3</span>Issued by</legend>
+        <label><span>Prepared by</span><input name="issuedBy"></label>
+      </fieldset>
+
+      <details class="adv">
+        <summary>Adjust — tax, dates, numbering</summary>
+        <label><span>Agreement number</span><input name="refNo" id="refNo" readonly></label>
+        <label><span>Dated</span><input type="date" name="issDate"></label>
+        <label><span>Video specification</span>
+          <textarea name="spec">Vertical 9:16 video, 30–90 seconds, 1080p or better, shot in Marathi, Hindi or English, delivered as an unwatermarked file.</textarea></label>
+      </details>
+
+    </form>
+
+    <div id="banner" class="banner info">Fill in the creator to begin.</div>
+
+    <div class="btns">
+      <button class="primary" id="btnEmail" type="button">PDF for email
+        <span style="display:block;font-weight:400;font-size:10.5px;opacity:.85">verified by MedAbroad</span></button>
+      <button class="primary" id="btnPrint" type="button" style="background:var(--ink);border-color:var(--ink)">Print &amp; sign
+        <span style="display:block;font-weight:400;font-size:10.5px;opacity:.85">both parties sign</span></button>
+    </div>
+    <div class="btns">
+      <button id="btnCommit" type="button" style="flex:1">Record</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="sheetwrap" id="wrap">
+      <div class="sheet" id="p1"></div>
+      <div class="sheet" id="p2"></div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="lib.js"></script>
+<script>
+(function () {
+  const C = MA_CONFIG, E = C.entity, K = C.creator;
+  const $ = s => document.querySelector(s);
+  const f = $('#f'), p1 = $('#p1'), p2 = $('#p2');
+
+  let signMode = 'offline';
+
+  f.perMonth.value   = K.defaultVideosPerMonth;
+  f.months.value     = K.defaultMonths;
+  f.netMonthly.value = K.defaultNetMonthly;
+  f.issDate.value    = MA.today();
+  f.startDate.value  = MA.today();
+  $('#refNo').value  = MA.nextNumber('creator');
+
+  const draft = MA.autosave(f, 'creator');
+
+  const g   = n => f.elements[n] ? String(f.elements[n].value).trim() : '';
+  const num = n => Number(f.elements[n] && f.elements[n].value) || 0;
+  const or  = (v, ph) => v ? MA.escapeHtml(v) : `«${ph}»`;
+  const orD = (v, ph) => v ? MA.prettyDate(v) : `«${ph}»`;
+  const has = v => v != null && String(v).trim() !== '';
+  const money = n => '₹ ' + MA.inr(n);
+
+  /* Flat fee, no deduction — see the note in config.js on why no TDS
+     obligation arises for a proprietorship below the audit threshold. */
+  function sums() {
+    const fee = num('netMonthly');
+    const m = num('months') || 1;
+    return {
+      fee, months: m,
+      perMonth: num('perMonth'),
+      totalVideos: num('perMonth') * m,
+      total: MA.r2(fee * m),
+      hasPan: has(g('cPan'))
+    };
+  }
+
+  function endDate(startIso, months) {
+    if (!startIso) return '';
+    const d = new Date(startIso + 'T00:00:00');
+    if (isNaN(d)) return '';
+    d.setMonth(d.getMonth() + (months || 0));
+    d.setDate(d.getDate() - 1);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function render() {
+    const s = sums();
+    const ends = endDate(g('startDate'), s.months);
+    const name = g('cName');
+
+    $('#panHint').innerHTML = s.hasPan
+      ? `PAN on record — worth keeping for your books even though no tax is deducted.`
+      : `No PAN yet. Not required here since no tax is deducted, but worth collecting
+         for your expense records.`;
+
+    $('#dealHint').innerHTML = s.perMonth && s.months
+      ? `<strong>${s.totalVideos} videos</strong> over ${s.months} months ·
+         <strong>₹${MA.inr(s.fee)}</strong> a month ·
+         total <strong>₹${MA.inr(s.total)}</strong>.`
+      : '';
+
+    /* ---------- page 1 ---------- */
+    p1.innerHTML = `
+    <div class="lh">
+      <div>
+        <img class="lh-logo" src="${E.logo}" alt="MedAbroad">
+        <div class="lh-legal">
+          ${MA.cfg(E.legalName)
+            ? '<b>' + MA.escapeHtml(MA.cfg(E.legalName)) + '</b>&nbsp;·&nbsp;' + E.constitution + '&nbsp;·&nbsp;trading as <b>' + E.tradeName + '</b>'
+            : '<b>' + E.tradeName + '</b>&nbsp;·&nbsp;' + E.constitution}<br>
+          ${E.addressLines.join('<br>')} · ${E.state} — State Code ${E.stateCode}
+        </div>
+      </div>
+      <div class="lh-right">
+        <span class="k">GSTIN</span><span class="v"><b>${E.gstin}</b></span>
+        <span class="k">PAN</span><span class="v"><b>${E.pan}</b></span>
+        <span class="k">Phone</span><span class="v">${E.phone}</span>
+        <span class="k">Email</span><span class="v">${E.email}</span>
+        <span class="k">Web</span><span class="v">${E.web}</span>
+      </div>
+    </div>
+    <div class="lh-rule"></div>
+
+    <div class="title">
+      <h2>CONTENT CREATOR AGREEMENT</h2>
+      <div class="copy">${or(g('refNo'), 'Ref no.')}</div>
+    </div>
+
+    <div class="agr">
+      <p>This Agreement is made on <b>${orD(g('issDate'), 'date')}</b> at
+      ${MA.escapeHtml(C.signatory.place)}, between:</p>
+
+      <div class="parties avoid">
+        <div>
+          <div class="role">The Company</div>
+          <div class="nm">${MA.cfg(E.legalName) ? MA.escapeHtml(MA.cfg(E.legalName)) : MA.escapeHtml(E.tradeName)}</div>
+          <div class="dt">
+            ${MA.cfg(E.legalName) ? 'Proprietorship, trading as ' + MA.escapeHtml(E.tradeName) + '<br>' : E.constitution + '<br>'}
+            ${E.addressLines.join('<br>')}<br>
+            GSTIN ${E.gstin} · PAN ${E.pan}<br>
+            <b>referred to as “MedAbroad”</b>
+          </div>
+        </div>
+        <div>
+          <div class="role">The Creator</div>
+          <div class="nm">${or(name, 'Creator full name')}</div>
+          <div class="dt">
+            ${g('cAddr') ? MA.escapeHtml(g('cAddr')).replace(/\n/g, '<br>') + '<br>' : '«Address»<br>'}
+            ${[g('cCity'), g('cPin')].filter(Boolean).join(' — ') || '«City — PIN»'}<br>
+            ${has(g('cPan')) ? 'PAN ' + MA.escapeHtml(g('cPan').toUpperCase()) : '<span style="color:var(--red)">PAN not on record</span>'}
+            ${has(g('cHandle')) ? ' · ' + MA.escapeHtml(g('cHandle')) : ''}<br>
+            ${or(g('cPhone'), 'Mobile')} · ${or(g('cEmail'), 'Email')}<br>
+            <b>referred to as “the Creator”</b>
+          </div>
+        </div>
+      </div>
+
+      <h3>1 · Term</h3>
+      <p>This Agreement runs for <b>${s.months} months</b> from
+      <b>${orD(g('startDate'), 'start date')}</b>${ends ? ' to <b>' + MA.prettyDate(ends) + '</b>' : ''},
+      unless ended earlier under Clause 8. It does not renew automatically.
+      <b>This is a contract for services. The Creator is an independent contractor,
+      not an employee</b>, and nothing here creates employment, partnership or agency.</p>
+
+      <h3>2 · What the Creator will deliver</h3>
+      <ol>
+        <li><b>${s.perMonth} videos every calendar month</b>, being
+          <b>${s.totalVideos} videos</b> over the full term, promoting MedAbroad’s
+          overseas medical-admission services.</li>
+        <li>${or(g('spec'), 'Video specification')}</li>
+        <li>Each month’s videos are to be delivered by the <b>25th of that month</b>.
+          Videos not delivered in a month do not carry forward, and the fee for that
+          month is payable only for videos actually delivered and accepted.</li>
+        <li>MedAbroad may ask for <b>one round of reasonable changes</b> per video.
+          The Creator will publish only versions MedAbroad has approved in writing.</li>
+        <li>The Creator will keep each video published for at least
+          <b>12 months</b> and will not delete or hide it earlier without
+          MedAbroad’s written consent.</li>
+      </ol>
+
+      <h3>3 · Fees</h3>
+      <p>MedAbroad will pay the Creator <b>${money(s.fee)} per month</b> for the
+      videos delivered and accepted in that month.</p>
+      <table class="paytab avoid">
+        <tr><td>Fee per month</td><td>${money(s.fee)}</td></tr>
+        <tr><td>Videos per month</td><td>${s.perMonth}</td></tr>
+        <tr><td>Term</td><td>${s.months} months</td></tr>
+        <tr class="tot"><td>Total over the term — ${s.totalVideos} videos</td><td>${money(s.total)}</td></tr>
+      </table>
+      <ol start="6">
+        <li>Payment is made by bank transfer <b>within 7 working days</b> of the
+          month's videos being delivered and accepted. <b>No amount is deducted
+          from the fee</b>; ${money(s.fee)} is what the Creator receives.</li>
+        <li><b>The Creator is responsible for her own income tax</b> on these
+          receipts and for including them in her own return. She is engaged as an
+          independent contractor, and MedAbroad makes no deduction and files no
+          return on her behalf.</li>
+        <li>The Creator confirms she is <b>not presently registered under GST</b>.
+          If that changes she will tell MedAbroad in writing and raise a tax
+          invoice thereafter, and the fee will then be treated as inclusive of any
+          tax she is required to charge.</li>
+        <li>MedAbroad bears no travel, equipment or production cost unless agreed
+          in writing beforehand.</li>
+      </ol>
+    </div>
+
+    <div class="foot"><div class="pagefoot">
+      <span>${MA.escapeHtml(E.tradeName)} · ${or(g('refNo'), 'Ref no.')}</span>
+      <span>Page 1 of 2 — continued overleaf</span>
+    </div></div>`;
+
+    /* ---------- page 2 ---------- */
+    p2.innerHTML = `
+    <div class="lh-mini" style="display:flex;justify-content:space-between;align-items:center;padding-bottom:2.4mm;border-bottom:1px solid var(--rule);margin-bottom:4mm">
+      <img src="${E.logo}" alt="MedAbroad" style="height:7.5mm">
+      <div style="font-size:7pt;color:var(--ink-3);text-align:right;line-height:1.5">
+        <b style="color:var(--ink)">${or(g('refNo'), 'Ref no.')}</b><br>
+        ${or(name, 'Creator')} · Content Creator Agreement
+      </div>
+    </div>
+
+    <div class="agr">
+      <h3>4 · Ownership of the videos</h3>
+      <ol start="10">
+        <li>The Creator <b>assigns to MedAbroad the entire copyright and all other
+          rights</b> in every video made under this Agreement, together with all
+          raw footage, <b>absolutely, for the full term of copyright, throughout
+          the world, in all media whether now known or later devised</b>.</li>
+        <li>The assignment covers use, editing, re-cutting, subtitling and
+          re-publication, <b>including in paid advertising</b> on any platform, and
+          continues after this Agreement ends.</li>
+        <li>The Creator grants MedAbroad the right to use her <b>name, handle,
+          image, voice and likeness</b> in connection with those videos, on the same
+          terms.</li>
+        <li>The Creator confirms each video is her own original work, that she has
+          the right to grant this assignment, and that no third party’s music,
+          footage or trade mark is used without licence. She will not re-use the
+          videos for any other brand.</li>
+      </ol>
+
+      <h3>5 · What the Creator must not say</h3>
+      <p>MedAbroad operates under Indian advertising and medical-education rules,
+      and a claim made by the Creator is a claim MedAbroad answers for. The Creator
+      will <b>not state or imply</b>:</p>
+      <ol start="14" data-lint-skip>
+        ${K.prohibitedClaims.map(x => `<li>${MA.escapeHtml(x)};</li>`).join('')}
+      </ol>
+      <p><b>Every video must carry a clear paid-partnership disclosure</b> —
+      “#ad”, “#sponsored” or the platform’s own paid-partnership label — placed so
+      it is visible without expanding the caption, as ASCI’s guidelines require.</p>
+
+      <h3>6 · Exclusivity</h3>
+      <ol start="20">
+        <li>During the term the Creator <b>will not promote, endorse or appear in
+          paid content for any other overseas medical-admission or MBBS-abroad
+          consultancy</b>.</li>
+        <li>She is otherwise free to work with any brand in any other category.
+          This restriction ends with the Agreement.</li>
+      </ol>
+
+      <h3>7 · Confidentiality</h3>
+      <ol start="22">
+        <li>The Creator may encounter <b>student names, contact details, admission
+          and payment information</b>. She will keep all of it confidential, will not
+          record, repost or refer to any student without that student’s written
+          consent, and will not retain it after this Agreement ends. This clause
+          survives termination.</li>
+      </ol>
+
+      <h3>8 · Ending this Agreement</h3>
+      <ol start="23">
+        <li>Either party may end it on <b>30 days’ written notice</b>.</li>
+        <li>MedAbroad may end it <b>immediately</b> if the Creator publishes a
+          prohibited claim, omits the paid-partnership disclosure, breaches
+          confidentiality, or fails to deliver in two consecutive months.</li>
+        <li>On ending, MedAbroad pays for all videos delivered and accepted up to
+          that date, and nothing further. <b>Clauses 4, 5, 7 and 10 survive.</b></li>
+        <li><b>No penalty is payable by either party for ending this Agreement.</b>
+          Neither party is bound to continue.</li>
+      </ol>
+
+      <h3>9 · Liability</h3>
+      <ol start="27">
+        <li>The Creator indemnifies MedAbroad against any claim arising from her
+          breach of Clause 4 or 5, capped at the total fees paid to her.</li>
+        <li>Neither party is liable to the other for indirect or consequential loss.</li>
+      </ol>
+
+      <h3>10 · General</h3>
+      <ol start="29">
+        <li>This is the entire agreement between the parties on this subject and
+          replaces anything discussed beforehand. Changes must be in writing and
+          signed by both.</li>
+        <li>Notices go to the email addresses on page 1.</li>
+        <li>Governed by the laws of India. ${MA.escapeHtml(C.policy.jurisdiction)}</li>
+      </ol>
+
+      <p style="margin-top:3mm">Signed by the parties on the date first written above,
+      each confirming they have read and understood it.</p>
+
+      <div class="sig2 avoid">
+        <div>
+          <div class="lbl2">For MedAbroad</div>
+          <div class="rule2">
+            ${MA.cfg(C.signatory.name) ? '<b>' + MA.escapeHtml(MA.cfg(C.signatory.name)) + '</b><br>' : ''}
+            ${MA.escapeHtml(C.signatory.designation)}, ${MA.escapeHtml(E.tradeName)}<br>
+            Date:
+          </div>
+        </div>
+        <div>
+          <div class="lbl2">The Creator</div>
+          <div class="rule2">
+            <b>${or(name, 'Creator full name')}</b><br>
+            ${has(g('cPan')) ? 'PAN ' + MA.escapeHtml(g('cPan').toUpperCase()) : 'PAN «not on record»'}<br>
+            Date:
+          </div>
+        </div>
+      </div>
+
+      <div class="wit avoid">
+        <div><div class="rule3">Witness 1 — name &amp; signature</div></div>
+        <div><div class="rule3">Witness 2 — name &amp; signature</div></div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="pagefoot">
+        <span>${MA.escapeHtml(E.tradeName)} · ${E.gstin}</span>
+        <span>Page 2 of 2 · Prepared by ${or(g('issuedBy'), 'staff name')}</span>
+      </div>
+    </div>`;
+
+    const holder = document.createElement('div');
+    holder.style.cssText = 'position:absolute;left:-99999px;top:0;width:210mm';
+    holder.appendChild(p1.cloneNode(true));
+    holder.appendChild(p2.cloneNode(true));
+    document.body.appendChild(holder);
+    const ok = MA.preflight(holder, $('#banner'));
+    holder.remove();
+
+    MA.fitToPage(p1);
+    MA.fitToPage(p2);
+    return ok;
+  }
+
+  f.addEventListener('input', render);
+  f.addEventListener('change', render);
+
+  MA.fitZoom($('#zoom'), $('#zoomv'));
+
+  function printAs(mode) {
+    signMode = mode;
+    if (!render()) { $('#banner').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    const safe = v => String(v || '').replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '');
+    const was = document.title;
+    document.title = safe(g('refNo')) + (g('cName') ? '-' + safe(g('cName').split(' ')[0]) : '')
+                   + (mode === 'verified' ? '-verified' : '');
+    window.print();
+    setTimeout(() => { document.title = was; }, 500);
+  }
+  $('#btnEmail').addEventListener('click', () => printAs('verified'));
+  $('#btnPrint').addEventListener('click', () => printAs('offline'));
+
+  $('#btnCommit').addEventListener('click', () => {
+    if (!render()) { alert('Fix the flagged items first.'); return; }
+    const no = g('refNo'), s = sums();
+    if (MA.isIssued(no)) { alert(no + ' is already in the register.'); return; }
+    MA.commit({
+      no, type: 'creator', fy: MA.fy(g('issDate')), date: g('issDate'),
+      studentId: '', studentName: g('cName'),
+      university: 'Content creator · ' + s.totalVideos + ' videos',
+      country: '', amount: s.totalGross, issuedBy: g('issuedBy')
+    });
+    draft.clear();
+    alert(no + ' recorded in the register.');
+    location.reload();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -24,7 +24,8 @@ const VIEWS = [
   { name: 'index',   file: 'index.html',            bg: '#f4f5f7' },
   { name: 'student', file: 'student.html',          bg: '#f4f5f7' },
   { name: 'invoice', file: 'tax-invoice.html',      bg: '#eceef1' },
-  { name: 'letter',  file: 'admission-letter.html', bg: '#eceef1' }
+  { name: 'letter',  file: 'admission-letter.html', bg: '#eceef1' },
+  { name: 'creator', file: 'creator-agreement.html', bg: '#eceef1' }
 ];
 
 const logoDataUri = 'data:image/png;base64,' +
@@ -55,6 +56,7 @@ function rewire(s) {
     .replace(/href="student\.html"/g, 'href="#/student"')
     .replace(/href="tax-invoice\.html\?sid=/g, 'href="#/invoice?sid=')
     .replace(/href="admission-letter\.html\?sid=/g, 'href="#/letter?sid=')
+    .replace(/href="creator-agreement\.html"/g, 'href="#/creator"')
     .replace(/new URLSearchParams\(location\.search\)/g, 'MAparams()')
     .replace(/location\.href = 'index\.html';/g, "MAgo('#/');")
     .replace(/location\.reload\(\);/g, 'MAreload();')

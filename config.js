@@ -214,8 +214,45 @@ window.MA_CONFIG = {
   numbering: {
     invoicePrefix: 'MA/TI',   /* MA/TI/26-27/0001  — max 16 chars, Rule 46(b) */
     letterPrefix:  'MA/ACL',  /* MA/ACL/26-27/0001                            */
+    creatorPrefix: 'MA/CCA',  /* MA/CCA/26-27/0001 — content creator agreement */
     studentPrefix: 'MA',      /* MA-2026-0147                                 */
     pad: 4
+  },
+
+  /* -- Content creator agreements -----------------------------------------
+     NOT a "bond". A bond implies a penalty for leaving early, and Section 27
+     of the Contract Act makes those largely unenforceable as restraint of
+     trade. This is a fixed-term service contract, which does the same job and
+     actually holds.
+
+     TDS: NOT deducted. Under the provisos to Sections 194C and 194J, an
+     individual or HUF payer is only required to deduct where their turnover in
+     the preceding financial year exceeded Rs 1 crore (business) or Rs 50 lakh
+     (profession). MedAbroad is a proprietorship below that threshold, so no
+     deduction obligation arises on a Rs 1.1 lakh engagement, and Section 194M
+     does not bite either (it starts at Rs 50 lakh a year to one contractor).
+     Confirmed with Yoga 07-Aug-2026. Revisit if turnover crosses the audit
+     threshold — the obligation begins the following financial year.        */
+  creator: {
+    deductTds: false,
+    defaultVideosPerMonth: 4,
+    defaultMonths: 11,
+    defaultNetMonthly: 10000,
+
+    /* She may see student names, phone numbers and admission details. */
+    confidentiality: true,
+
+    /* Same compliance rules as every other MedAbroad document — an influencer
+       promising a guaranteed seat creates the liability, but MedAbroad wears
+       it. These are quoted verbatim into the agreement. */
+    prohibitedClaims: [
+      'that admission to any university is guaranteed, assured or confirmed',
+      'any promise or prediction about passing FMGE, NExT or any Indian licensing examination',
+      'any claim of registration with the National Medical Commission or any State Medical Council',
+      'any reference to donations, management quota or capitation',
+      'any comparison naming or disparaging another consultancy',
+      'any figure, ranking or approval status not supplied in writing by MedAbroad'
+    ]
   },
 
   /* -- Compliance lint ---------------------------------------------------

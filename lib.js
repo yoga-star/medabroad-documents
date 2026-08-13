@@ -129,7 +129,9 @@ window.MA = (function () {
   }
 
   function prefixFor(type) {
-    return type === 'invoice' ? C.numbering.invoicePrefix : C.numbering.letterPrefix;
+    if (type === 'invoice') return C.numbering.invoicePrefix;
+    if (type === 'creator') return C.numbering.creatorPrefix;
+    return C.numbering.letterPrefix;
   }
 
   /* Next unused sequence for this doc type in this financial year. */
