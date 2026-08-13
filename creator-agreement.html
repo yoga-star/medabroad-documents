@@ -143,6 +143,8 @@
     <div class="sheetwrap" id="wrap">
       <div class="sheet" id="p1"></div>
       <div class="sheet" id="p2"></div>
+      <div class="sheet" id="p3"></div>
+      <div class="sheet" id="p4"></div>
     </div>
   </div>
 </div>
@@ -153,7 +155,7 @@
 (function () {
   const C = MA_CONFIG, E = C.entity, K = C.creator;
   const $ = s => document.querySelector(s);
-  const f = $('#f'), p1 = $('#p1'), p2 = $('#p2');
+  const f = $('#f'), p1 = $('#p1'), p2 = $('#p2'), p3 = $('#p3'), p4 = $('#p4');
 
   let signMode = 'offline';
 
@@ -319,7 +321,7 @@
 
     <div class="foot"><div class="pagefoot">
       <span>${MA.escapeHtml(E.tradeName)} · ${or(g('refNo'), 'Ref no.')}</span>
-      <span>Page 1 of 2 — continued overleaf</span>
+      <span>Page 1 of 4 — continued overleaf</span>
     </div></div>`;
 
     /* ---------- page 2 ---------- */
@@ -371,8 +373,50 @@
           This restriction ends with the Agreement.</li>
       </ol>
 
-      <h3>7 · Confidentiality</h3>
+      <h3>7 · Enquiries and leads</h3>
+      <p>People will message the Creator directly after seeing a video. She is a
+      creator, not a counsellor, and anything she says about fees, eligibility or
+      a university is a statement MedAbroad has to stand behind.</p>
       <ol start="22">
+        <li>The Creator will <b>route enquiries, not answer them</b>. She will reply
+          in substantially the form set out in <b>Annexure A</b> and direct the
+          person to MedAbroad’s own channel.</li>
+        <li>Where a person gives their details anyway, she will capture
+          <b>only ${MA.escapeHtml(K.leadCapture.join(', '))}</b> and pass them to
+          MedAbroad <b>within ${K.leadForwardHours} hours</b>.</li>
+        <li>She will <b>not</b> ${MA.escapeHtml(K.leadNeverDo.slice(0, 4).join('; '))};
+          nor ${MA.escapeHtml(K.leadNeverDo.slice(4).join('; '))}.</li>
+        <li><b>Every enquiry arising from this content belongs to MedAbroad</b>,
+          including enquiries received after this Agreement ends. The Creator will
+          not pass any such enquiry to another consultancy, at any time.</li>
+        <li>A student’s name, phone number, marks and NEET result are <b>personal
+          data under the Digital Personal Data Protection Act 2023</b>. The Creator
+          handles it only on MedAbroad’s instructions and for no other purpose.</li>
+        <li><b>Forward and delete.</b> She will not build or keep a list of
+          enquirers, will not export or reuse their contact details, and will
+          delete each conversation from her devices once it has been passed on.</li>
+      </ol>
+
+    </div>
+
+    <div class="foot"><div class="pagefoot">
+      <span>${MA.escapeHtml(E.tradeName)} · ${or(g('refNo'), 'Ref no.')}</span>
+      <span>Page 2 of 4 — continued overleaf</span>
+    </div></div>`;
+
+    /* ---------- page 3 · clauses 8 to 11, and signatures ---------- */
+    p3.innerHTML = `
+    <div class="lh-mini" style="display:flex;justify-content:space-between;align-items:center;padding-bottom:2.4mm;border-bottom:1px solid var(--rule);margin-bottom:4mm">
+      <img src="${E.logo}" alt="MedAbroad" style="height:7.5mm">
+      <div style="font-size:7pt;color:var(--ink-3);text-align:right;line-height:1.5">
+        <b style="color:var(--ink)">${or(g('refNo'), 'Ref no.')}</b><br>
+        ${or(name, 'Creator')} · Content Creator Agreement
+      </div>
+    </div>
+
+    <div class="agr">
+      <h3>8 · Confidentiality</h3>
+      <ol start="28">
         <li>The Creator may encounter <b>student names, contact details, admission
           and payment information</b>. She will keep all of it confidential, will not
           record, repost or refer to any student without that student’s written
@@ -380,32 +424,35 @@
           survives termination.</li>
       </ol>
 
-      <h3>8 · Ending this Agreement</h3>
-      <ol start="23">
+      <h3>9 · Ending this Agreement</h3>
+      <ol start="29">
         <li>Either party may end it on <b>30 days’ written notice</b>.</li>
         <li>MedAbroad may end it <b>immediately</b> if the Creator publishes a
           prohibited claim, omits the paid-partnership disclosure, breaches
-          confidentiality, or fails to deliver in two consecutive months.</li>
+          confidentiality, mishandles a student’s personal data, passes an enquiry
+          to another consultancy, or fails to deliver in two consecutive months.</li>
         <li>On ending, MedAbroad pays for all videos delivered and accepted up to
-          that date, and nothing further. <b>Clauses 4, 5, 7 and 10 survive.</b></li>
+          that date, and nothing further.
+          <b>Clauses 4, 5, 7, 8 and 11 survive.</b></li>
         <li><b>No penalty is payable by either party for ending this Agreement.</b>
           Neither party is bound to continue.</li>
       </ol>
 
-      <h3>9 · Liability</h3>
-      <ol start="27">
+      <h3>10 · Liability</h3>
+      <ol start="33">
         <li>The Creator indemnifies MedAbroad against any claim arising from her
-          breach of Clause 4 or 5, capped at the total fees paid to her.</li>
+          breach of Clause 4, 5 or 7, capped at the total fees paid to her.</li>
         <li>Neither party is liable to the other for indirect or consequential loss.</li>
       </ol>
 
-      <h3>10 · General</h3>
-      <ol start="29">
+      <h3>11 · General</h3>
+      <ol start="35">
         <li>This is the entire agreement between the parties on this subject and
           replaces anything discussed beforehand. Changes must be in writing and
           signed by both.</li>
         <li>Notices go to the email addresses on page 1.</li>
         <li>Governed by the laws of India. ${MA.escapeHtml(C.policy.jurisdiction)}</li>
+        <li><b>Annexure A forms part of this Agreement.</b></li>
       </ol>
 
       <p style="margin-top:3mm">Signed by the parties on the date first written above,
@@ -439,7 +486,84 @@
     <div class="foot">
       <div class="pagefoot">
         <span>${MA.escapeHtml(E.tradeName)} · ${E.gstin}</span>
-        <span>Page 2 of 2 · Prepared by ${or(g('issuedBy'), 'staff name')}</span>
+        <span>Page 3 of 4 · Prepared by ${or(g('issuedBy'), 'staff name')}</span>
+      </div>
+    </div>`;
+
+    /* ---------- page 4 · Annexure A ---------- */
+    const chan = K.leadChannel || (E.phone + ' (WhatsApp)');
+    p4.innerHTML = `
+    <div class="lh-mini" style="display:flex;justify-content:space-between;align-items:center;padding-bottom:2.4mm;border-bottom:1px solid var(--rule);margin-bottom:4mm">
+      <img src="${E.logo}" alt="MedAbroad" style="height:7.5mm">
+      <div style="font-size:7pt;color:var(--ink-3);text-align:right;line-height:1.5">
+        <b style="color:var(--ink)">${or(g('refNo'), 'Ref no.')}</b><br>
+        Annexure A · forms part of this Agreement
+      </div>
+    </div>
+
+    <div class="title" style="border-bottom:0;padding-bottom:1mm">
+      <h2>ANNEXURE A — HANDLING ENQUIRIES</h2>
+      <div class="copy">Keep this on your phone</div>
+    </div>
+
+    <div class="agr">
+      <p>People will message you after seeing a video. <b>You do not have to answer
+      their questions — you should not.</b> Send them to MedAbroad and you have done
+      your job. One wrong answer about fees or admission creates a problem for
+      everyone, and it is not yours to carry.</p>
+
+      <h3>Step 1 · Reply with this</h3>
+      <div class="words avoid" style="margin-top:1.5mm">
+        <span class="lbl">Copy and paste</span>
+        <span class="v" style="font-size:8.6pt;font-weight:500">${MA.escapeHtml(K.leadReply.replace('{CHANNEL}', chan))}</span>
+      </div>
+
+      <h3>Step 2 · If they give details anyway</h3>
+      <p>Note down <b>only these three things</b> and send them to MedAbroad within
+      <b>${K.leadForwardHours} hours</b>:</p>
+      <ol>${K.leadCapture.map(x => `<li>${MA.escapeHtml(x)}</li>`).join('')}</ol>
+      <p style="margin-top:2mm">Then tell the student someone from MedAbroad will
+      call them. That is the whole job.</p>
+
+      <h3>Step 3 · Delete it</h3>
+      <p>Once you have passed it on, <b>delete the conversation</b>. Do not keep a
+      list of people who messaged you, do not save their numbers, and never post or
+      screenshot a student’s message. Their marks and phone number are protected
+      personal data, and MedAbroad — not you — answers for how it is handled.</p>
+
+      <h3>Never do any of these</h3>
+      <ol data-lint-skip>
+        ${K.leadNeverDo.map(x => `<li>Do not ${MA.escapeHtml(x)}.</li>`).join('')}
+      </ol>
+
+      <h3>And on every video</h3>
+      <p>Put <b>#ad</b> or <b>#sponsored</b>, or use the platform’s paid-partnership
+      label, where it can be seen <b>without opening the caption</b>. This is required
+      by ASCI, not a preference.</p>
+
+      <div class="verify avoid" style="margin-top:4mm">
+        <div style="flex:1">
+          <span class="lbl">Send enquiries to</span>
+          <b style="color:var(--ink);font-size:9.4pt">${MA.escapeHtml(chan)}</b><br>
+          <span style="font-size:7.4pt">${E.email}</span>
+        </div>
+        <div style="flex:0 0 52mm;text-align:right">
+          <span class="lbl">If you are unsure</span>
+          <span style="font-size:7.6pt">Ask MedAbroad before replying.<br>
+          Never guess an answer.</span>
+        </div>
+      </div>
+      ${K.leadChannel ? '' : `<p class="fine" style="margin-top:2.5mm;color:var(--red)">
+        Note for MedAbroad: no dedicated enquiry channel is set, so this shows the
+        main office number. Give her a separate WhatsApp link or number and set
+        <b>creator.leadChannel</b> in config.js — otherwise there is no way to tell
+        which enquiries her videos produced.</p>`}
+    </div>
+
+    <div class="foot">
+      <div class="pagefoot">
+        <span>${MA.escapeHtml(E.tradeName)} · ${or(g('refNo'), 'Ref no.')}</span>
+        <span>Page 4 of 4 · Annexure A</span>
       </div>
     </div>`;
 
@@ -447,12 +571,16 @@
     holder.style.cssText = 'position:absolute;left:-99999px;top:0;width:210mm';
     holder.appendChild(p1.cloneNode(true));
     holder.appendChild(p2.cloneNode(true));
+    holder.appendChild(p3.cloneNode(true));
+    holder.appendChild(p4.cloneNode(true));
     document.body.appendChild(holder);
     const ok = MA.preflight(holder, $('#banner'));
     holder.remove();
 
     MA.fitToPage(p1);
     MA.fitToPage(p2);
+    MA.fitToPage(p3);
+    MA.fitToPage(p4);
     return ok;
   }
 

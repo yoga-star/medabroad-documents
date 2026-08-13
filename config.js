@@ -242,6 +242,33 @@ window.MA_CONFIG = {
     /* She may see student names, phone numbers and admission details. */
     confidentiality: true,
 
+    /* Where she sends people who DM her. Give her a DEDICATED number or link
+       rather than the main one — otherwise there is no way to tell which
+       enquiries her videos actually produced, and no way to judge whether the
+       spend worked. Falls back to the main phone if left blank. */
+    leadChannel: '',
+
+    /* Hours she has to pass an enquiry on. MBBS-abroad leads are seasonal and
+       a week-old lead is usually dead. */
+    leadForwardHours: 24,
+
+    /* The reply she sends. Deliberately short: she is a creator, not a
+       counsellor, and every substantive answer she gives is a representation
+       MedAbroad has to stand behind. */
+    leadReply: 'Thanks for reaching out! I make content for MedAbroad — they handle the actual counselling and can answer this properly. Message them here: {CHANNEL}. Good luck!',
+
+    /* Captured only to pass on. Nothing more, and nothing kept. */
+    leadCapture: ['Name', 'City', 'NEET status — appeared / qualified / not yet'],
+
+    leadNeverDo: [
+      'quote a fee, a discount or a payment schedule',
+      'say whether someone will or will not get admission',
+      'comment on any university’s NMC, MoE or approval status',
+      'advise on visas, the NMC Eligibility Certificate or FMGE / NExT',
+      'compare MedAbroad with another consultancy',
+      'post, screenshot or repost any student’s message or details'
+    ],
+
     /* Same compliance rules as every other MedAbroad document — an influencer
        promising a guaranteed seat creates the liability, but MedAbroad wears
        it. These are quoted verbatim into the agreement. */
